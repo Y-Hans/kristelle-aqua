@@ -1,0 +1,261 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  STAFF
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum RenewalStatus {
+  PENDING_RENEWAL
+  SCHEDULED
+  ACTIVE
+}
+
+enum QuoteStatus {
+  NEW
+  IN_REVIEW
+  QUOTED
+  CLOSED
+}
+
+enum Pricing {
+  FIXED_PRICE
+  CALL_FOR_QUOTE
+}
+
+enum FieldType {
+  TEXT
+  NUMBER
+  YES_NO
+  DROPDOWN
+}
+
+enum BookingType {
+  PLAN_SERVICE
+  SINGLE_REPAIR
+  PAID_VISIT
+  CONSULTANT_CALL
+}
+
+enum Payment {
+  CASH
+  DIRECT_UPI
+  COVERED
+}
+
+enum Quota {
+  FREE
+  OUTER
+  INNER
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String
+  password  String
+  role      Role
+  version   Int       @default(1)
+  deletedAt DateTime?
+}
+
+model Category {
+  name      String    @id
+  quoteOnly Boolean   @default(true)
+  products  Product[]
+}
+
+model Product {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  category    String
+  group       Category  @relation(fields: [category], references: [name])
+  description String
+  images      String[]
+  mode        Pricing
+  price       Int?
+  fields      Json
+  isDemo      Boolean   @default(false) @map("is_demo")
+  deletedAt   DateTime?
+  updatedAt   DateTime  @updatedAt
+  quotes      Quote[]
+}
+
+model Quote {
+  id           String      @id @default(cuid())
+  productId    String
+  product      Product     @relation(fields: [productId], references: [id])
+  productName  String
+  name         String
+  phone        String
+  email        String
+  address      String
+  quantity     Int?
+  requirements String
+  time         String
+  status       QuoteStatus @default(NEW)
+  notes        String      @default("")
+  createdAt    DateTime    @default(now())
+  deletedAt    DateTime?
+  unread       Boolean     @default(true)
+
+  @@index([status, deletedAt])
+}
+
+model Settings {
+  id       Int    @id @default(1)
+  visitFee Int    @default(150)
+  single   String @default("₹250 to ₹300. Our team confirms the final fee.")
+  planNote String @default("Included in your plan if you have an active one.")
+  warranty String @default("{{INNER_WARRANTY_COPY}}")
+}
+
+model Plan {
+  id        String     @id
+  name      String
+  price     Int?
+  outer     Int        @default(4)
+  inner     Int        @default(0)
+  free      Int        @default(0)
+  warranty  Boolean    @default(false)
+  contracts Contract[]
+}
+
+model Customer {
+  id       String        @id @default(cuid())
+  name     String
+  phone    String        @unique
+  address  String
+  machines Machine[]
+  bookings Booking[]
+  links    ServiceLink[]
+}
+
+model Machine {
+  id         String     @id @default(cuid())
+  model      String
+  serial     String     @unique
+  customerId String
+  customer   Customer   @relation(fields: [customerId], references: [id])
+  contracts  Contract[]
+  bookings   Booking[]
+
+  @@index([customerId])
+}
+
+model Booking {
+  id         String        @id @default(cuid())
+  type       BookingType
+  name       String
+  phone      String
+  address    String
+  model      String
+  serial     String
+  product    String        @default("")
+  customerId String?
+  customer   Customer?     @relation(fields: [customerId], references: [id])
+  machineId  String?
+  machine    Machine?      @relation(fields: [machineId], references: [id])
+  date       DateTime      @db.Date
+  slot       String
+  fee        Int?
+  status     BookingStatus @default(PENDING)
+  proposal   Boolean       @default(false)
+  reply      String        @default("")
+  reason     String        @default("")
+  notes      String        @default("")
+  createdAt  DateTime      @default(now())
+  unread     Boolean       @default(true)
+  visit      Visit?
+
+  @@index([status, date])
+}
+
+model Contract {
+  id          String        @id @default(cuid())
+  machineId   String
+  machine     Machine       @relation(fields: [machineId], references: [id])
+  planId      String
+  plan        Plan          @relation(fields: [planId], references: [id])
+  previousId  String?
+  status      RenewalStatus @default(PENDING_RENEWAL)
+  start       DateTime?     @db.Date
+  end         DateTime?     @db.Date
+  confirmedOn DateTime?     @db.Date
+  gap         Int           @default(0)
+  price       Int?
+  payment     Payment?
+  outer       Int           @default(0)
+  inner       Int           @default(0)
+  free        Int           @default(0)
+  warranty    String?
+  visits      Visit[]
+  createdAt   DateTime      @default(now())
+  unread      Boolean       @default(false)
+
+  @@index([machineId, end])
+}
+
+model Visit {
+  id         String    @id @default(cuid())
+  bookingId  String    @unique
+  booking    Booking   @relation(fields: [bookingId], references: [id])
+  date       DateTime  @db.Date
+  payment    Payment
+  amount     Int
+  parts      String
+  contractId String?
+  contract   Contract? @relation(fields: [contractId], references: [id])
+  quota      Quota?
+
+  @@index([contractId])
+}
+
+model ServiceLink {
+  id         String    @id @default(cuid())
+  hash       String    @unique
+  customerId String
+  customer   Customer  @relation(fields: [customerId], references: [id])
+  expires    DateTime
+  revokedAt  DateTime?
+}
+
+model Audit {
+  id        String   @id
+  actor     String
+  action    String
+  target    String
+  detail    Json
+  createdAt DateTime @default(now())
+}
+
+model ReminderLog {
+  id        String    @id
+  kind      String
+  target    String
+  createdAt DateTime  @default(now())
+  sentAt    DateTime?
+  error     String?
+
+  @@map("reminder_logs")
+}
+
+model Rate {
+  key  String @id
+  hits Int    @default(1)
+}

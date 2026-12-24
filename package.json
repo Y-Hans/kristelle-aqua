@@ -1,0 +1,46 @@
+{
+  "name": "kristelle-aqua",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "prisma generate && next build --webpack",
+    "start": "next start",
+    "test": "tsx --test tests/*.test.ts",
+    "test:contracts": "tsx tests/contracts.integration.ts",
+    "test:browser": "node tests/preview.mjs && node tests/workflows.mjs",
+    "seed": "tsx prisma/seed.ts",
+    "check": "tsc --noEmit",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "next": "^16.2.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "sharp": "^0.35.6",
+    "next-auth": "5.0.0-beta.30",
+    "bcryptjs": "^3.0.2",
+    "@prisma/client": "6.19.3",
+    "zod": "^4.2.0",
+    "lucide-react": "^0.562.0",
+    "@fontsource-variable/inter": "^5.2.8",
+    "@radix-ui/react-slot": "^1.2.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.4.0",
+    "@aws-sdk/client-s3": "^3.950.0",
+    "dotenv": "^17.2.3"
+  },
+  "devDependencies": {
+    "prisma": "6.19.3",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/node": "^24",
+    "@tailwindcss/postcss": "^4.1.18",
+    "tailwindcss": "^4.1.18",
+    "playwright": "^1.57.0",
+    "prettier": "^3.7.4"
+  }
+}
