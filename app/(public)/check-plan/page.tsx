@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { Call } from "@/components/contact";
-import { Form, Input } from "@/components/forms";
+import { Form, Input, PhoneInput } from "@/components/forms";
 import { Button } from "@/components/ui/button";
 import type { Result } from "@/lib/actions";
 
@@ -25,24 +25,12 @@ export default function CheckPlan() {
           onDone={(result) => setPlan(result.plan)}
         >
           <p>
-            Enter the mobile number registered with us and your machine’s serial
-            number to check your coverage.
+            Enter your name and registered phone number to check your plan
+            status and dates.
           </p>
           <input type="hidden" name="purpose" value="status" />
-          <Input
-            name="phone"
-            title="Mobile number"
-            type="tel"
-            autoComplete="tel"
-            placeholder="10-digit number"
-          />
-          <Input
-            name="serial"
-            title="Machine serial number"
-            autoCapitalize="characters"
-            autoComplete="off"
-            maxLength={200}
-          />
+          <Input name="name" title="Full name" autoComplete="name" />
+          <PhoneInput />
         </Form>
       ) : (
         <div className="card stack">
@@ -63,14 +51,14 @@ export default function CheckPlan() {
                 ) : (
                   <p>
                     Your plan expired on {plan.end}. There is no active coverage
-                    for this machine.
+                    for this plan.
                   </p>
                 )}
               </>
             ) : (
               <>
                 <h2>No active plan</h2>
-                <p>Explore annual maintenance options for this machine.</p>
+                <p>Explore annual maintenance options for your purifier.</p>
               </>
             )}
           </div>
@@ -80,12 +68,12 @@ export default function CheckPlan() {
             </Link>
           </Button>
           <Button variant="outline" onClick={() => setPlan(undefined)}>
-            Check another machine
+            Check another plan
           </Button>
         </div>
       )}
       <div className="row">
-        <p>Need help finding your serial number?</p>
+        <p>Need help checking your plan?</p>
         <Call />
       </div>
     </div>

@@ -12,8 +12,8 @@ import {
 } from "./access";
 import { db } from "./db";
 import { free, Role, Mode, messages, rupees, R } from "./common";
-import { booking, quote, tel, serial, optional } from "./validation";
-import { active, checkPlan, latest } from "./contracts";
+import { booking, quote, tel, serial, str, optional } from "./validation";
+import { active, checkPlan, checkPlanByCustomer, findCustomerMachine, latest } from "./contracts";
 import { today, days, display } from "./dates";
 import { manage, ownerActions } from "./admin";
 import { email } from "./mail";
@@ -58,13 +58,19 @@ export async function submit(form: FormData): Promise<Result> {
     }
     if (action === "lookup") {
       const phone = tel.parse(f.phone);
-      const machineSerial = serial.parse(f.serial);
+      const useSerial = !f.name?.trim() && !!f.serial?.trim();
       if (f.purpose === "status") {
-        return { plan: await checkPlan(db, phone, machineSerial) };
+        return {
+          plan: useSerial
+            ? await checkPlan(db, phone, serial.parse(f.serial))
+            : await checkPlanByCustomer(db, str.parse(f.name), phone),
+        };
       }
-      const m = await db.machine.findFirst({
-        where: { serial: machineSerial, customer: { phone } },
-      });
+      const m = useSerial
+        ? await db.machine.findFirst({
+            where: { serial: serial.parse(f.serial), customer: { phone } },
+          })
+        : (await findCustomerMachine(db, str.parse(f.name), phone)).machine;
       ensure(m, messages.missing);
       const recent = await latest(db, m.id);
       const scheduled = !!recent?.start && recent.start > today();
@@ -137,13 +143,26 @@ export async function submit(form: FormData): Promise<Result> {
           detail = { id: saved.id };
           body = JSON.stringify({ ...data, date: display(data.date) }, null, 2);
         } else if (action === "renew") {
-          const m = await tx.machine.findFirst({
-            where: {
-              serial: serial.parse(f.serial),
-              customer: { phone: tel.parse(f.phone) },
-            },
-            include: { customer: true },
-          });
+          const phone = tel.parse(f.phone);
+          const useSerial = !f.name?.trim() && !!f.serial?.trim();
+          const m = useSerial
+            ? await tx.machine.findFirst({
+                where: {
+                  serial: serial.parse(f.serial),
+                  customer: { phone },
+                },
+                include: { customer: true },
+              })
+            : await (async () => {
+                const found = await findCustomerMachine(
+                  tx,
+                  str.parse(f.name),
+                  phone,
+                );
+                return found.machine
+                  ? { ...found.machine, customer: found.customer }
+                  : null;
+              })();
           ensure(m, messages.missing);
           const c = await latest(tx, m.id);
           ensure(c?.start, messages.missing);
@@ -185,6 +204,7 @@ export async function submit(form: FormData): Promise<Result> {
             form
               .getAll("photos")
               .filter((v): v is File => typeof v !== "string" && v.size > 0),
+            actor,
           );
         }
         await tx.audit.update({

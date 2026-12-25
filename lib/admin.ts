@@ -2,9 +2,9 @@ import { z } from "zod";
 import { hash } from "bcryptjs";
 import { ensure } from "./access";
 import { Mode, Role, Payment, Spec, Q, free } from "./common";
-import { amount, date, person, serial, spec, str } from "./validation";
-import { confirmPlan, Tx } from "./contracts";
-import { today } from "./dates";
+import { amount, date, optional, person, serial, spec, str, tel } from "./validation";
+import { confirmPlan, getSchedule, readOverrides, Tx } from "./contracts";
+import { add, days, iso, today } from "./dates";
 import { processBooking } from "./booking";
 export const ownerActions = [
   "product",
@@ -20,7 +20,13 @@ export const ownerActions = [
   "retry",
 ];
 export type Data = Record<string, string>;
-export async function manage(tx: Tx, action: string, f: Data, files: File[]) {
+export async function manage(
+  tx: Tx,
+  action: string,
+  f: Data,
+  files: File[],
+  actor = "",
+) {
   const { id } = f;
   const deletedAt = new Date();
   switch (action) {
@@ -40,10 +46,6 @@ export async function manage(tx: Tx, action: string, f: Data, files: File[]) {
         !category.quoteOnly || data.mode === Mode.CALL_FOR_QUOTE,
         "This category requires Get quote.",
       );
-      const price =
-        data.mode === Mode.FIXED_PRICE
-          ? amount.refine((v) => v > 0).parse(f.price)
-          : null;
       const old = id
         ? await tx.product.findUniqueOrThrow({ where: { id, deletedAt: null } })
         : null;
@@ -52,10 +54,19 @@ export async function manage(tx: Tx, action: string, f: Data, files: File[]) {
         new Set(fields.map((s) => s.id)).size === fields.length,
         "Duplicate fields",
       );
+      const variantPrices = fields
+        .filter((s) => s.options === "variant" && Number(s.value) > 0)
+        .map((s) => Math.round(Number(s.value)));
+      const price =
+        data.mode === Mode.FIXED_PRICE
+          ? variantPrices.length > 0
+            ? Math.min(...variantPrices)
+            : amount.refine((v) => v > 0).parse(f.price)
+          : null;
       const history = ((old?.fields ?? []) as Spec[])
         .filter((s) => s.archived || !fields.some((n) => n.id === s.id))
         .map((s) => ({ ...s, archived: true }));
-      const images = f.images
+      const images = (f.images ?? "")
         .split(/\r?\n/)
         .map((v) => v.trim())
         .filter(Boolean);
@@ -63,9 +74,12 @@ export async function manage(tx: Tx, action: string, f: Data, files: File[]) {
         images.every(
           (url) =>
             old?.images.includes(url) ||
+            (url.startsWith("/products/") &&
+              !url.includes("..") &&
+              !url.includes("\\")) ||
             (url.startsWith("https://") && URL.canParse(url)),
         ),
-        "Use HTTPS image URLs.",
+        "Use HTTPS image URLs or /products/ paths.",
       );
       if (files.length) {
         const { upload } = await import("./upload");
@@ -134,8 +148,121 @@ export async function manage(tx: Tx, action: string, f: Data, files: File[]) {
         prices: Object.fromEntries(plans.map((p) => [p.id, f[p.id]])),
       };
     }
-    case "customer":
-      return tx.customer.create({ data: person.parse(f) });
+    case "customer": {
+      const customer = await tx.customer.create({ data: person.parse(f) });
+      if (f.freeYear !== "on") return customer;
+      const purchaseDate = date.parse(f.date);
+      ensure(purchaseDate <= today(), "Purchase date cannot be in the future.");
+      const rawSerial = f.serial?.trim();
+      const machineSerial = rawSerial
+        ? serial.parse(rawSerial)
+        : "KA-" +
+          customer.phone.slice(-4) +
+          "-" +
+          crypto.randomUUID().slice(0, 4).toUpperCase();
+      const machine = await tx.machine.create({
+        data: {
+          customerId: customer.id,
+          model: f.model?.trim() ? str.parse(f.model) : "RO Water Purifier",
+          serial: machineSerial,
+        },
+      });
+      const contract = await confirmPlan(
+        tx,
+        machine.id,
+        free,
+        Payment.COVERED,
+        purchaseDate,
+      );
+      return { customer, machine, contract };
+    }
+    case "reminder": {
+      const phone = f.phone?.trim() ? tel.parse(f.phone) : "";
+      return tx.reminder.create({
+        data: {
+          title: str.parse(f.title),
+          note: optional.parse(f.note),
+          dueDate: date.parse(f.dueDate),
+          phone,
+          createdBy: actor,
+        },
+      });
+    }
+    case "toggleReminder": {
+      const r = await tx.reminder.findUniqueOrThrow({ where: { id } });
+      return tx.reminder.update({
+        where: { id },
+        data: { done: !r.done, doneAt: r.done ? null : new Date() },
+      });
+    }
+    case "deleteReminder":
+      return tx.reminder.delete({ where: { id } });
+    case "postponeVisit": {
+      const c = await tx.contract.findUniqueOrThrow({
+        where: { id },
+        include: { visits: true },
+      });
+      const visitNo = z.coerce.number().int().min(1).max(4).parse(f.visit);
+      const newDate = date.parse(f.date);
+      const reason = optional.parse(f.reason) || "Rescheduled by staff";
+      const scope = f.scope === "shift" ? "shift" : "single";
+      ensure(newDate >= today(), "Choose today or a future date.");
+      const doneCount = c.visits.filter((v) => v.quota !== "INNER").length;
+      ensure(visitNo > doneCount, "This visit is already completed.");
+      const currentSchedule = getSchedule(c);
+      const targetSlot = currentSchedule.find((s) => s.visit === visitNo);
+      ensure(targetSlot, "Visit not found in schedule.");
+      const deltaDays = days(newDate, targetSlot.date);
+      const nextOverrides = readOverrides(c.scheduleOverrides).filter(
+        (o) => (scope === "shift" ? o.visit < visitNo : o.visit !== visitNo),
+      );
+      const stampedAt = new Date().toISOString();
+      if (scope === "shift") {
+        for (const s of currentSchedule) {
+          if (s.visit >= visitNo) {
+            nextOverrides.push({
+              visit: s.visit,
+              originalDate: iso(s.originalDate),
+              date: iso(s.visit === visitNo ? newDate : add(s.date, deltaDays)),
+              reason,
+              postponedAt: stampedAt,
+            });
+          }
+        }
+      } else {
+        nextOverrides.push({
+          visit: visitNo,
+          originalDate: iso(targetSlot.originalDate),
+          date: iso(newDate),
+          reason,
+          postponedAt: stampedAt,
+        });
+      }
+      await tx.contract.update({
+        where: { id },
+        data: { scheduleOverrides: nextOverrides },
+      });
+      return {
+        visitNo,
+        from: iso(targetSlot.date),
+        to: iso(newDate),
+        scope,
+        reason,
+      };
+    }
+    case "markNotified": {
+      const target = str.parse(f.target);
+      const kind = f.kind === "expiry" ? "expiry-called" : "service-called";
+      return tx.reminderLog.create({
+        data: {
+          id: crypto.randomUUID(),
+          kind,
+          target,
+          sentAt: new Date(),
+          error: actor ? "Called by " + actor : null,
+        },
+      });
+    }
     case "machine":
       return tx.machine.create({
         data: {

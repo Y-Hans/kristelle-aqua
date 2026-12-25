@@ -10,6 +10,7 @@
     "test:contracts": "tsx tests/contracts.integration.ts",
     "test:browser": "node tests/preview.mjs && node tests/workflows.mjs",
     "seed": "tsx prisma/seed.ts",
+    "import:products": "tsx prisma/import-products.ts",
     "check": "tsc --noEmit",
     "postinstall": "prisma generate"
   },

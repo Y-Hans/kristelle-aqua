@@ -54,7 +54,14 @@ export function Form({
           show(r);
           if (!r.error) {
             key.current = "";
-            if (r.url) window.location.assign(r.url);
+            if (r.url) {
+              if (r.url.startsWith("https://wa.me/")) {
+                window.open(r.url, "_blank", "noopener,noreferrer");
+                router.refresh();
+              } else {
+                window.location.assign(r.url);
+              }
+            }
             if (onDone) onDone(r);
             else if (!r.url) router.refresh();
           }

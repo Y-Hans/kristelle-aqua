@@ -62,13 +62,23 @@ export async function processBooking(tx: Tx, action: string, f: Data) {
       create: { phone: b.phone, name: b.name, address: b.address },
     });
     const serial = (f.serial || b.serial).trim().toUpperCase();
-    const m = serial
-      ? await tx.machine.findUnique({ where: { serial } })
-      : null;
+    let m = serial ? await tx.machine.findUnique({ where: { serial } }) : null;
     ensure(
       !m || m.customerId === customer.id,
       "Serial number belongs to another customer. Verify it by phone.",
     );
+    if (!m && b.type === Type.PLAN_SERVICE) {
+      // Public bookings omit serial; auto-match an active plan machine on file for this phone.
+      const machines = await tx.machine.findMany({
+        where: { customerId: customer.id },
+      });
+      for (const cand of machines) {
+        if (await active(tx, cand.id, proposed.date)) {
+          m = cand;
+          break;
+        }
+      }
+    }
     const machine =
       m ||
       (serial
@@ -80,7 +90,7 @@ export async function processBooking(tx: Tx, action: string, f: Data) {
     if (b.type === Type.PLAN_SERVICE)
       ensure(
         c,
-        "Enter the serial of a machine with an active plan for this date.",
+        "No active plan found for this phone on this date. Add a machine/plan in Customers or enter a serial.",
       );
     if (b.type === Type.PAID_VISIT) {
       ensure(
@@ -102,7 +112,7 @@ export async function processBooking(tx: Tx, action: string, f: Data) {
         data: {
           ...proposed,
           reply,
-          serial,
+          serial: machine?.serial ?? serial,
           customerId: customer.id,
           machineId: machine?.id ?? null,
           status: B.CONFIRMED,

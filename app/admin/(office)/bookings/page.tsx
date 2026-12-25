@@ -1,6 +1,6 @@
 import { guard } from "@/lib/access";
 import { db } from "@/lib/db";
-import { B, label, slots, Quota, rupees, Type } from "@/lib/common";
+import { B, label, slots, Quota, Payment, rupees, Type, waHref, phone, free } from "@/lib/common";
 import { today, display, iso } from "@/lib/dates";
 import { Form, Input, Select } from "@/components/forms";
 import { Badge, Pay, Send, options } from "@/components/admin";
@@ -9,17 +9,53 @@ import Link from "next/link";
 export default async function Bookings({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: B }>;
+  searchParams: Promise<{ status?: B; q?: string }>;
 }) {
   await guard();
-  const s = (await searchParams).status;
+  const sp = await searchParams;
+  const s = sp.status;
+  const q = sp.q?.trim() || "";
+  const digits = phone(q);
   const status = s && Object.values(B).includes(s) ? s : B.PENDING;
   const list = await db.booking.findMany({
-    where: { status },
+    where: {
+      status,
+      ...(q
+        ? {
+            OR: [
+              { name: { contains: q, mode: "insensitive" } },
+              { phone: { contains: q } },
+              ...(digits.length >= 5 ? [{ phone: { contains: digits } }] : []),
+              { serial: { contains: q.toUpperCase() } },
+              { model: { contains: q, mode: "insensitive" } },
+            ],
+          }
+        : {}),
+    },
     include: { visit: true },
     orderBy: { createdAt: "desc" },
   });
+  const now = today();
+  const phones = [...new Set(list.map((b) => b.phone))];
+  const matchedCustomers = phones.length
+    ? await db.customer.findMany({
+        where: { phone: { in: phones } },
+        include: {
+          machines: {
+            include: {
+              contracts: {
+                where: { start: { lte: now }, end: { gte: now } },
+                include: { plan: true },
+                take: 1,
+              },
+            },
+          },
+        },
+      })
+    : [];
+  const custByPhone = new Map(matchedCustomers.map((c) => [c.phone, c]));
   const settings = await db.settings.findUniqueOrThrow({ where: { id: 1 } });
+  const todayIso = iso(now);
   return (
     <div className="stack wide">
       <h1>Bookings</h1>
@@ -27,11 +63,26 @@ export default async function Bookings({
         <summary>New booking for a caller</summary>
         <Book admin settings={settings} />
       </details>
+      <form className="toolbar" action="/admin/bookings">
+        <input type="hidden" name="status" value={status} />
+        <input
+          name="q"
+          defaultValue={q}
+          placeholder="Search name, phone, model…"
+          aria-label="Search bookings"
+        />
+        <button className="btn primary small">Search</button>
+        {q && (
+          <Link href={"?status=" + status} className="clear-link">
+            Clear
+          </Link>
+        )}
+      </form>
       <div className="row">
         {Object.values(B).map((b) => (
           <Link
             key={b}
-            href={"?status=" + b}
+            href={"?status=" + b + (q ? "&q=" + encodeURIComponent(q) : "")}
             className={status === b ? "pill" : ""}
           >
             {label(b)}
@@ -40,14 +91,17 @@ export default async function Bookings({
       </div>
       {!list.length && <p>No {label(status).toLowerCase()} bookings.</p>}
       {list.map((b) => {
+        const cust = custByPhone.get(b.phone);
+        const activePlan = cust?.machines.flatMap((m) => m.contracts)[0];
+        const safeDate = iso(b.date) >= todayIso ? iso(b.date) : todayIso;
         const timing = (
           <>
             <Input
               title="Date"
               name="date"
               type="date"
-              min={iso(today())}
-              defaultValue={iso(b.date)}
+              min={todayIso}
+              defaultValue={safeDate}
             />
             <Select
               title="Slot (IST)"
@@ -66,7 +120,14 @@ export default async function Bookings({
               <h2>
                 {b.name} · {b.phone}
               </h2>
-              <Badge status={b.status} />
+              <div className="row">
+                {activePlan && (
+                  <span className="pill green">
+                    {activePlan.planId === free ? "Free 1-Year" : activePlan.plan.name}
+                  </span>
+                )}
+                <Badge status={b.status} />
+              </div>
             </div>
             <p>
               {label(b.type)} · {display(b.date)} · {b.slot}{" "}
@@ -76,6 +137,30 @@ export default async function Bookings({
               {b.address} · {b.model} {b.serial}{" "}
               {b.product && " · " + b.product}
             </p>
+            <div className="row">
+              <a href={"tel:+91" + b.phone} className="btn outline-btn small">
+                Call
+              </a>
+              <a
+                href={waHref(
+                  b.phone,
+                  `Hello ${b.name}, regarding your Kristelle Aqua booking (${b.model}, ${display(b.date)}).`,
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn outline-btn small wa-btn"
+              >
+                WhatsApp
+              </a>
+              {(b.customerId || cust?.id) && (
+                <Link
+                  href={"/admin/customers/" + (b.customerId || cust!.id)}
+                  className="btn ghost small"
+                >
+                  View customer →
+                </Link>
+              )}
+            </div>
             {[
               b.notes,
               b.reason,
@@ -93,9 +178,10 @@ export default async function Bookings({
                   {timing}
                   <Input
                     name="serial"
-                    title="Verified serial"
+                    title="Serial number (optional — auto-matched by phone)"
                     defaultValue={b.serial}
-                    required={b.type === Type.PLAN_SERVICE}
+                    placeholder="Auto-matched if blank"
+                    required={false}
                   />
                   <Input
                     title="Confirmed fee (₹)"
@@ -121,10 +207,10 @@ export default async function Bookings({
                     title="Visit date"
                     type="date"
                     name="date"
-                    max={iso(today())}
-                    defaultValue={iso(today())}
+                    max={todayIso}
+                    defaultValue={todayIso}
                   />
-                  <Pay />
+                  <Pay value={b.fee === 0 ? Payment.COVERED : Payment.CASH} />
                   {b.type === Type.PLAN_SERVICE && (
                     <Select
                       title="Deduct visit"
@@ -166,7 +252,7 @@ export default async function Bookings({
             {b.visit && (
               <p>
                 {display(b.visit.date)} · {label(b.visit.payment)} ·{" "}
-                {b.visit.parts}
+                {b.visit.parts || "No parts replaced"}
               </p>
             )}
             {(status === B.CONFIRMED || b.visit) && (

@@ -6,7 +6,7 @@ import { rupees } from "@/lib/common";
 import { latest } from "@/lib/contracts";
 import { display, period, today } from "@/lib/dates";
 import { db } from "@/lib/db";
-import Renew from "@/app/(public)/renew/page";
+import { RenewLookupForm } from "@/components/renew-form";
 export default async function Renewals() {
   await guard();
   const { expiring, scheduled, renewals, overdue } = await queues();
@@ -15,7 +15,7 @@ export default async function Renewals() {
       <h1>Renewals</h1>
       <details className="card">
         <summary>Request for a caller</summary>
-        <Renew />
+        <RenewLookupForm />
       </details>
       <h2>Awaiting payment</h2>
       {!renewals.length && <p>No pending renewals.</p>}

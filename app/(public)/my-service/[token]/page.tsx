@@ -3,7 +3,7 @@ import { serviceCustomer } from "@/lib/links";
 import { today, display } from "@/lib/dates";
 import { nextVisit } from "@/lib/contracts";
 import { Call, Contact } from "@/components/contact";
-import { rupees } from "@/lib/common";
+import { cleanWarranty, rupees } from "@/lib/common";
 import Link from "next/link";
 export const dynamic = "force-dynamic";
 export default async function Service({
@@ -78,14 +78,17 @@ export default async function Service({
           ))}
           <h2>Plan history</h2>
           {!m.contracts.length && <p>No contracts yet.</p>}
-          {m.contracts.map((c) => (
-            <p key={c.id}>
-              {c.plan.name} · {display(c.start!)} – {display(c.end!)} ·{" "}
-              {rupees(c.price)}{" "}
-              {c.gap > 0 && " · " + c.gap + " days without coverage"}{" "}
-              {c.warranty}
-            </p>
-          ))}
+          {m.contracts.map((c) => {
+            const w = cleanWarranty(c.warranty);
+            return (
+              <p key={c.id}>
+                {c.plan.name} · {display(c.start!)} – {display(c.end!)} ·{" "}
+                {rupees(c.price)}{" "}
+                {c.gap > 0 && " · " + c.gap + " days without coverage"}{" "}
+                {w}
+              </p>
+            );
+          })}
         </>
       ) : (
         <p>No machines on file.</p>

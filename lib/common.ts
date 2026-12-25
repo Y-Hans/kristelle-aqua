@@ -50,6 +50,12 @@ export const label = (s: string) =>
     : s.charAt(0) + s.slice(1).toLowerCase().replaceAll("_", " ");
 export const phone = (s: string) =>
   s.replace(/[\s-]/g, "").replace(/^\+91/, "");
+export const waHref = (num: string, text = "") =>
+  "https://wa.me/91" +
+  phone(num) +
+  (text ? "?text=" + encodeURIComponent(text) : "");
+export const cleanWarranty = (s?: string | null) =>
+  !s || s.includes("{{INNER_WARRANTY_COPY}}") ? "" : s;
 export type Spec = {
   id: string;
   name: string;
@@ -60,6 +66,13 @@ export type Spec = {
   visible: boolean;
   archived?: boolean;
 };
+export type Variant = { label: string; price: number };
+export const readVariants = (fields: unknown): Variant[] =>
+  Array.isArray(fields)
+    ? (fields as Spec[])
+        .filter((f) => !f.archived && f.options === "variant" && Number(f.value) > 0)
+        .map((f) => ({ label: f.name, price: Math.round(Number(f.value)) }))
+    : [];
 export const messages = {
   received:
     "Request received. Nothing is booked until our team confirms. No online payment is needed.",

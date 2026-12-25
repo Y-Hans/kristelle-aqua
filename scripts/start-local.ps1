@@ -1,6 +1,9 @@
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
-$pg = "C:\Program Files\PostgreSQL\18\bin\pg_ctl.exe"
+$pg = Join-Path (Get-Location) ".local\pgsql\bin\pg_ctl.exe"
+if (-not (Test-Path -LiteralPath $pg)) {
+    $pg = "C:\Program Files\PostgreSQL\18\bin\pg_ctl.exe"
+}
 if (Test-Path -LiteralPath .local\db\PG_VERSION) {
     & $pg -D .local/db status
     if ($LASTEXITCODE -ne 0) {

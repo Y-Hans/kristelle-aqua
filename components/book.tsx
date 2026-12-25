@@ -10,24 +10,30 @@ import {
 import { Type, label, slots, rupees, phone } from "@/lib/common";
 import { today, iso, display, day } from "@/lib/dates";
 import { Call } from "./contact";
-import { Form, Input, PhoneInput, Select } from "./forms";
+import { Form, Input, Select } from "./forms";
 import { Button } from "./ui/button";
 import type { Settings } from "@prisma/client";
 export function Book({
   settings,
   admin = false,
   consult,
+  visit,
   industrial,
   product,
 }: {
   settings: Settings;
   admin?: boolean;
   consult?: boolean;
+  visit?: boolean;
   industrial?: boolean;
   product?: string;
 }) {
   const [type, choose] = useState<Type>(
-    consult || product ? Type.CONSULTANT_CALL : Type.PLAN_SERVICE,
+    visit
+      ? Type.PAID_VISIT
+      : consult || product
+        ? Type.CONSULTANT_CALL
+        : Type.PLAN_SERVICE,
   );
   const [step, go] = useState(0),
     [values, save] = useState<Record<string, string>>({}),
@@ -36,8 +42,9 @@ export function Book({
     [Type.PLAN_SERVICE]: settings.planNote,
     [Type.SINGLE_REPAIR]: settings.single,
     [Type.PAID_VISIT]:
+      "Paid Site Visit Only Cost - " +
       rupees(settings.visitFee) +
-      " applies if you don't have an active plan. Our team confirms the final fee.",
+      ". If you choose not to go ahead with a service or repair after inspection, only the visit charge applies.",
     [Type.CONSULTANT_CALL]: "Free phone guidance.",
   };
   if (sent)
@@ -61,7 +68,11 @@ export function Book({
     );
   return (
     <div className="stack wide">
-      {product && <strong>{product}</strong>}
+      {product && (
+        <div className="note">
+          <strong>{product}</strong>
+        </div>
+      )}
       {admin && (
         <ol className="steps">
           {["Type", "Details", "Review"].map((l, i) => (
@@ -109,6 +120,10 @@ export function Book({
               el.oninput = () => el.setCustomValidity("");
               return;
             }
+            if (!data.model) {
+              data.model =
+                product || (industrial ? "Industrial RO" : "RO Water Purifier");
+            }
             save(data);
             go(2);
           }}
@@ -121,27 +136,34 @@ export function Book({
             defaultValue={values.phone}
           />
           <Input title="Address" name="address" defaultValue={values.address} />
-          <Input
-            title="Machine model"
-            name="model"
-            defaultValue={
-              values.model ?? product ?? (industrial ? "Industrial RO" : "")
-            }
-            placeholder="Enter model or Unknown"
-          />
-          <Input
-            title="Serial number (optional)"
-            name="serial"
-            required={false}
-            defaultValue={values.serial}
-          />
+          {admin && (
+            <>
+              <Input
+                title="Machine model (optional)"
+                name="model"
+                required={false}
+                defaultValue={
+                  values.model ??
+                  product ??
+                  (industrial ? "Industrial RO" : "")
+                }
+                placeholder="e.g. Aqua 2090 RO"
+              />
+              <Input
+                title="Serial number (optional)"
+                name="serial"
+                required={false}
+                defaultValue={values.serial}
+              />
+            </>
+          )}
           <div className="grid2">
             <Input
               title="Preferred date"
               name="date"
               type="date"
               min={iso(today())}
-              defaultValue={values.date}
+              defaultValue={values.date || iso(today())}
             />
             <Select
               title="Preferred slot (IST)"
@@ -177,7 +199,7 @@ export function Book({
           {Object.entries(values).map(([k, v]) => (
             <div className="between" key={k}>
               <input type="hidden" name={k} value={v} />
-              {v && (
+              {v && (admin || (k !== "model" && k !== "serial")) && (
                 <>
                   <span className="capitalize">{k}</span>
                   <strong>{k === "date" ? display(day(v)) : v}</strong>

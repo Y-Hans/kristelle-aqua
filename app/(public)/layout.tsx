@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { CalendarDays, Phone, MapPin } from "lucide-react";
-import { business as b } from "@/lib/common";
+import { CalendarDays, Phone, MapPin, MessageCircle } from "lucide-react";
+import { business as b, waHref } from "@/lib/common";
 import { Call } from "@/components/contact";
 import { Button } from "@/components/ui/button";
 export default function Public({ children }: { children: React.ReactNode }) {
@@ -19,6 +19,7 @@ export default function Public({ children }: { children: React.ReactNode }) {
           <nav>
             <Link href="/products">Products</Link>
             <Link href="/plans">Plans</Link>
+            <Link href="/check-plan">Check plan</Link>
           </nav>
           <div className="row">
             <Button asChild>
@@ -50,8 +51,18 @@ export default function Public({ children }: { children: React.ReactNode }) {
               <Phone size={16} />
               Rishabh Wadhwani · {b.rishabh}
             </a>
+            <a
+              href={waHref(b.raja, "Hello Kristelle Aqua, I have an enquiry.")}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MessageCircle size={16} />
+              Chat on WhatsApp
+            </a>
           </div>
           <div>
+            <Link href="/products">Products</Link>
+            <Link href="/check-plan">Check your plan</Link>
             <Link href="/renew">Renew your plan</Link>
             <Link href="/book">Book service</Link>
           </div>

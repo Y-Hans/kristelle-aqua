@@ -202,9 +202,10 @@ model Contract {
   payment     Payment?
   outer       Int           @default(0)
   inner       Int           @default(0)
-  free        Int           @default(0)
-  warranty    String?
-  visits      Visit[]
+  free              Int           @default(0)
+  warranty          String?
+  scheduleOverrides Json          @default("[]")
+  visits            Visit[]
   createdAt   DateTime      @default(now())
   unread      Boolean       @default(false)
 
@@ -258,4 +259,18 @@ model ReminderLog {
 model Rate {
   key  String @id
   hits Int    @default(1)
+}
+
+model Reminder {
+  id        String    @id @default(cuid())
+  title     String
+  note      String    @default("")
+  dueDate   DateTime  @db.Date
+  phone     String    @default("")
+  done      Boolean   @default(false)
+  doneAt    DateTime?
+  createdBy String    @default("")
+  createdAt DateTime  @default(now())
+
+  @@index([done, dueDate])
 }

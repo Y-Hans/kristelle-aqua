@@ -1,8 +1,109 @@
 import { Prisma, Payment, Quota } from "@prisma/client";
 import { free, messages, R } from "./common";
-import { today, period, quarters, display } from "./dates";
+import { today, period, quarters, display, day, iso } from "./dates";
 import { ensure } from "./access";
 export type Tx = Prisma.TransactionClient;
+
+export type VisitOverride = {
+  visit: number;
+  originalDate: string;
+  date: string;
+  reason: string;
+  postponedAt: string;
+};
+
+export type ScheduledVisit = {
+  visit: number;
+  originalDate: Date;
+  date: Date;
+  reason: string;
+  postponed: boolean;
+  postponedAt?: string;
+};
+
+export function readOverrides(raw: unknown): VisitOverride[] {
+  return Array.isArray(raw) ? (raw as VisitOverride[]) : [];
+}
+
+export function getSchedule(c: {
+  start: Date | null;
+  end: Date | null;
+  scheduleOverrides?: unknown;
+}): ScheduledVisit[] {
+  if (!c.start || !c.end) return [];
+  const overrides = readOverrides(c.scheduleOverrides);
+  return quarters(c.start, c.end).map((base, idx) => {
+    const visit = idx + 1;
+    const ov = overrides.find((o) => o.visit === visit);
+    const originalDate = ov?.originalDate ? day(ov.originalDate) : base;
+    const date = ov?.date ? day(ov.date) : base;
+    return {
+      visit,
+      originalDate,
+      date,
+      reason: ov?.reason ?? "",
+      postponed: !!ov && ov.date !== iso(base),
+      postponedAt: ov?.postponedAt,
+    };
+  });
+}
+
+export async function findCustomerMachine(
+  tx: Tx,
+  name: string,
+  phone: string,
+) {
+  const customer = await tx.customer.findUnique({
+    where: { phone },
+    include: {
+      machines: {
+        include: {
+          contracts: {
+            orderBy: { end: "desc" },
+            include: { plan: true },
+          },
+        },
+      },
+    },
+  });
+  const entered = name.trim().toLowerCase();
+  const stored = customer?.name.trim().toLowerCase() ?? "";
+  ensure(
+    customer &&
+      entered &&
+      (stored === entered ||
+        stored.includes(entered) ||
+        entered.includes(stored)),
+    messages.missing,
+  );
+  // Prefer the machine with the most recent dated contract; fall back to first machine.
+  const ranked = [...customer.machines].sort((a, b) => {
+    const ae = a.contracts.find((c) => c.end)?.end?.getTime() ?? 0;
+    const be = b.contracts.find((c) => c.end)?.end?.getTime() ?? 0;
+    return be - ae;
+  });
+  return { customer, machine: ranked[0] ?? null };
+}
+
+export async function checkPlanByCustomer(
+  tx: Tx,
+  name: string,
+  phone: string,
+  on = today(),
+) {
+  const { machine } = await findCustomerMachine(tx, name, phone);
+  if (!machine) return null;
+  const current = machine.contracts.find(
+    (c) => c.start && c.end && c.start <= on,
+  );
+  if (!current?.start || !current.end) return null;
+  return {
+    name: current.plan.name,
+    active: current.end >= on,
+    start: display(current.start),
+    end: display(current.end),
+  };
+}
 
 export async function checkPlan(
   tx: Tx,
@@ -47,12 +148,12 @@ export const active = (tx: Tx, machineId: string, date: Date) =>
 export function nextVisit(c: {
   start: Date | null;
   end: Date | null;
+  scheduleOverrides?: unknown;
   visits: { quota: Quota | null }[];
 }) {
-  if (!c.start || !c.end) return;
-  return quarters(c.start, c.end)[
-    c.visits.filter((v) => v.quota !== Quota.INNER).length
-  ];
+  const schedule = getSchedule(c);
+  if (!schedule.length) return;
+  return schedule[c.visits.filter((v) => v.quota !== Quota.INNER).length]?.date;
 }
 export async function confirmPlan(
   tx: Tx,
