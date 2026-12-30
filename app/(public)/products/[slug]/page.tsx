@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { Spec, Mode, readVariants, rupees, business, waHref } from "@/lib/common";
 import { Gallery, QuotePanel, VariantBooking } from "@/components/quote";
+import { CompareBar, CompareToggle } from "@/components/compare-picker";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
@@ -26,7 +27,10 @@ export default async function Detail({
       <div className="grid2">
         <Gallery name={p.name} images={p.images} />
         <div className="stack">
-          <p>{p.category}</p>
+          <div className="between">
+            <p>{p.category}</p>
+            <CompareToggle slug={p.slug} name={p.name} />
+          </div>
           <h1>{p.name}</h1>
           <p>{p.description}</p>
           {(p.fields as Spec[])
@@ -91,6 +95,7 @@ export default async function Detail({
           )}
         </div>
       </div>
+      <CompareBar />
     </div>
   );
 }

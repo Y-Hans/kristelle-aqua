@@ -19,6 +19,7 @@ export default async function Customer({
     db.customer.findUnique({
       where: { id: (await params).id },
       include: {
+        user: { select: { email: true, provider: true, phone: true } },
         machines: {
           include: {
             contracts: {
@@ -42,6 +43,15 @@ export default async function Customer({
       <h1>{c.name}</h1>
       <p>
         {c.phone} · {c.address}
+        {c.user && (
+          <>
+            {" "}
+            ·{" "}
+            <span className="pill green">
+              Login linked: {c.user.email} ({c.user.provider})
+            </span>
+          </>
+        )}
       </p>
       <div className="row">
         <a href={"tel:+91" + c.phone} className="btn outline-btn small">

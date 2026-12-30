@@ -10,6 +10,7 @@ datasource db {
 enum Role {
   OWNER
   STAFF
+  CUSTOMER
 }
 
 enum BookingStatus {
@@ -64,13 +65,31 @@ enum Quota {
 }
 
 model User {
-  id        String    @id @default(cuid())
-  email     String    @unique
-  name      String
-  password  String
-  role      Role
-  version   Int       @default(1)
-  deletedAt DateTime?
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  password     String?
+  role         Role
+  phone        String?   @unique
+  provider     String    @default("credentials")
+  customerId   String?   @unique
+  customer     Customer? @relation(fields: [customerId], references: [id])
+  pendingPhone String?
+  version      Int       @default(1)
+  deletedAt    DateTime?
+}
+
+model OtpChallenge {
+  id         String    @id @default(cuid())
+  userId     String
+  phone      String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId, phone, createdAt])
 }
 
 model Category {
@@ -141,6 +160,7 @@ model Customer {
   name     String
   phone    String        @unique
   address  String
+  user     User?
   machines Machine[]
   bookings Booking[]
   links    ServiceLink[]

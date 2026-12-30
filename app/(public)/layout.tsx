@@ -61,10 +61,9 @@ export default function Public({ children }: { children: React.ReactNode }) {
             </a>
           </div>
           <div>
-            <Link href="/products">Products</Link>
-            <Link href="/check-plan">Check your plan</Link>
+            <Link href="/compare">Compare products</Link>
             <Link href="/renew">Renew your plan</Link>
-            <Link href="/book">Book service</Link>
+            <Link href="/login">Login</Link>
           </div>
         </div>
       </footer>

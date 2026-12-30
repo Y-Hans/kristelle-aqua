@@ -96,7 +96,7 @@ export default async function Home() {
                   <img
                     src={p.images[0] || "/kristelle-aqua-logo.svg"}
                     alt={p.name}
-                    loading="lazy"
+                    decoding="async"
                   />
                   <h3>{p.name}</h3>
                   <strong className="mt-auto">

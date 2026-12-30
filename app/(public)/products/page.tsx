@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ProductFilters, selectedCategory } from "@/components/product-filters";
 import { ProductsToolbar } from "@/components/products-toolbar";
+import { CompareBar, CompareToggle } from "@/components/compare-picker";
 
 export const dynamic = "force-dynamic";
 
@@ -147,8 +148,13 @@ export default async function Products({
           min={min}
           max={max}
         />
-        <span className="muted-count">
-          {products.length} {products.length === 1 ? "product" : "products"}
+        <span className="row">
+          <Link href="/compare" className="btn outline-btn small">
+            Compare products
+          </Link>
+          <span className="muted-count">
+            {products.length} {products.length === 1 ? "product" : "products"}
+          </span>
         </span>
       </div>
       {!products.length && (
@@ -172,11 +178,12 @@ export default async function Products({
                 <img
                   src={p.images[0] || "/kristelle-aqua-logo.svg"}
                   alt={p.name}
-                  loading="lazy"
+                  decoding="async"
                 />
                 <p>{p.category}</p>
                 <h2>{p.name}</h2>
               </Link>
+              <CompareToggle slug={p.slug} name={p.name} />
               <div className="between mt-auto">
                 {fixed ? (
                   <div className="price-cell">
@@ -216,6 +223,7 @@ export default async function Products({
           );
         })}
       </div>
+      <CompareBar />
     </div>
   );
 }

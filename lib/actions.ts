@@ -1,6 +1,7 @@
 "use server";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
+import { hash } from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import {
   current,
@@ -19,6 +20,7 @@ import { manage, ownerActions } from "./admin";
 import { email } from "./mail";
 import { digest } from "./reminders";
 import { sendLink } from "./links";
+import { issueOtp, verifyOtp } from "./otp";
 function sanitizeErrorMessage(msg: string): string {
   return msg
     .replace(
@@ -31,20 +33,132 @@ function sanitizeErrorMessage(msg: string): string {
     .slice(0, 200);
 }
 
-export async function login(form: FormData) {
+export async function login(form: FormData): Promise<Result> {
   try {
     await signIn("credentials", {
       email: form.get("email"),
       password: form.get("password"),
       redirect: false,
     });
-    return { url: "/admin" };
+    return { url: "/post-login" };
   } catch {
     return { error: "Sign-in failed. Check your details or try again later." };
   }
 }
+export async function loginWithGoogle() {
+  await signIn("google", { redirectTo: "/post-login" });
+}
+export async function signup(form: FormData): Promise<Result> {
+  try {
+    await throttle("signup", 8);
+    const name = str.parse(form.get("name"));
+    const emailAddr = z.email().max(200).parse(String(form.get("email") ?? "").trim()).toLowerCase();
+    const password = z.string().min(8, "Use at least 8 characters.").max(72).parse(String(form.get("password") ?? ""));
+    const exists = await db.user.findUnique({ where: { email: emailAddr } });
+    ensure(!exists, "An account with this email already exists. Please sign in.");
+    await db.user.create({
+      data: {
+        name,
+        email: emailAddr,
+        password: await hash(password, 12),
+        role: Role.CUSTOMER,
+        provider: "credentials",
+      },
+    });
+    await signIn("credentials", {
+      email: emailAddr,
+      password,
+      redirect: false,
+    });
+    return { url: "/complete-profile" };
+  } catch (e) {
+    if (e instanceof InputError) return { error: e.message };
+    if (e instanceof z.ZodError) return { error: e.issues[0].message };
+    console.error("Signup failed:", e);
+    return { error: "Could not create account. Please try again." };
+  }
+}
+export async function sendPhoneOtp(form: FormData): Promise<Result> {
+  try {
+    const user = await current();
+    ensure(user && user.role === Role.CUSTOMER, "Sign in to continue.");
+    await throttle("otp-send", 6);
+    const phone = tel.parse(form.get("phone"));
+    const taken = await db.user.findFirst({
+      where: { phone, id: { not: user.id } },
+    });
+    ensure(!taken, "This phone number is already linked to another account.");
+    const { mode } = await issueOtp(user.id, phone);
+    await db.user.update({
+      where: { id: user.id },
+      data: { pendingPhone: phone },
+    });
+    return {
+      message:
+        mode === "dev"
+          ? "OTP generated (check server console in local dev)."
+          : "OTP sent to +91 " + phone + ".",
+    };
+  } catch (e) {
+    if (e instanceof InputError) return { error: e.message };
+    if (e instanceof z.ZodError) return { error: e.issues[0].message };
+    console.error("OTP send failed:", e);
+    return { error: "Could not send OTP right now." };
+  }
+}
+export async function verifyPhoneOtp(form: FormData): Promise<Result> {
+  try {
+    const user = await current();
+    ensure(user && user.role === Role.CUSTOMER, "Sign in to continue.");
+    await throttle("otp-verify", 15);
+    const phone = tel.parse(form.get("phone"));
+    const code = String(form.get("otp") ?? "");
+    const address = optional.parse(form.get("address") ?? "");
+    await verifyOtp(user.id, phone, code);
+    await db.$transaction(async (tx) => {
+      const taken = await tx.user.findFirst({
+        where: { phone, id: { not: user.id } },
+      });
+      ensure(!taken, "This phone number is already linked to another account.");
+      const existingCust = await tx.customer.findUnique({ where: { phone } });
+      if (existingCust) {
+        const linked = await tx.user.findFirst({
+          where: { customerId: existingCust.id, id: { not: user.id } },
+        });
+        ensure(
+          !linked,
+          "This customer record is already linked to another login.",
+        );
+      }
+      const customer =
+        existingCust ??
+        (await tx.customer.create({
+          data: {
+            name: user.name,
+            phone,
+            address: address || "Not provided",
+          },
+        }));
+      await tx.user.update({
+        where: { id: user.id },
+        data: {
+          phone,
+          customerId: customer.id,
+          pendingPhone: null,
+        },
+      });
+    });
+    revalidatePath("/my-account");
+    return { url: "/my-account" };
+  } catch (e) {
+    if (e instanceof InputError) return { error: e.message };
+    if (e instanceof z.ZodError) return { error: e.issues[0].message };
+    console.error("OTP verify failed:", e);
+    return { error: "Could not verify OTP right now." };
+  }
+}
 export async function logout() {
-  await signOut({ redirectTo: "/admin/login" });
+  await signOut({ redirectTo: "/login" });
 }
 export type Result = {
   error?: string;
@@ -61,10 +175,11 @@ export async function submit(form: FormData): Promise<Result> {
     const action = f.action;
     const isPublic = ["booking", "quote", "lookup", "renew"].includes(action);
     const user = await current();
-    if (!isPublic || f.admin) ensure(user, "Sign in to continue.");
+    const isStaff = user?.role === Role.OWNER || user?.role === Role.STAFF;
+    if (!isPublic || f.admin) ensure(isStaff, "Staff access required.");
     if (ownerActions.includes(action))
       ensure(user?.role === Role.OWNER, "Owner access required.");
-    if (isPublic && !user) {
+    if (isPublic && !isStaff) {
       ensure(!f.website, "Request blocked.");
       await throttle(action);
     }
@@ -148,7 +263,13 @@ export async function submit(form: FormData): Promise<Result> {
           const data = booking.parse(f);
           ensure(data.date >= today(), "Select today or a future date.");
           const saved = await tx.booking.create({
-            data: { ...data, notes: user ? optional.parse(f.notes) : "" },
+            data: {
+              ...data,
+              notes: isStaff ? optional.parse(f.notes) : "",
+              ...(user?.role === Role.CUSTOMER && user.customerId
+                ? { customerId: user.customerId }
+                : {}),
+            },
           });
           subject = "New booking request";
           message = messages.received;
@@ -273,6 +394,11 @@ export async function submit(form: FormData): Promise<Result> {
           ? sanitizeErrorMessage(e.message)
           : "Non-error thrown",
     });
+    if (e instanceof Prisma.PrismaClientInitializationError) {
+      return {
+        error: "Database is temporarily unavailable. Please try again shortly.",
+      };
+    }
     return { error: "Could not save. Check your details and try again." };
   }
 }

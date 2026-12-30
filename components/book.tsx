@@ -35,7 +35,8 @@ export function Book({
         ? Type.CONSULTANT_CALL
         : Type.PLAN_SERVICE,
   );
-  const [step, go] = useState(0),
+  const isDirectProduct = Boolean(product && !admin);
+  const [step, go] = useState(isDirectProduct ? 1 : 0),
     [values, save] = useState<Record<string, string>>({}),
     [sent, done] = useState("");
   const notes = {
@@ -181,9 +182,11 @@ export function Book({
             />
           )}
           <Button>Review request</Button>
-          <Button type="button" variant="ghost" onClick={() => go(0)}>
-            Back
-          </Button>
+          {!isDirectProduct && (
+            <Button type="button" variant="ghost" onClick={() => go(0)}>
+              Back
+            </Button>
+          )}
         </form>
       ) : (
         <Form
