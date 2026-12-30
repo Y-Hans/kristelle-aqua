@@ -19,6 +19,18 @@ import { manage, ownerActions } from "./admin";
 import { email } from "./mail";
 import { digest } from "./reminders";
 import { sendLink } from "./links";
+function sanitizeErrorMessage(msg: string): string {
+  return msg
+    .replace(
+      /(postgres(?:ql)?|mysql|redis|https?):\/\/[^\s"']+/gi,
+      "$1://[redacted]",
+    )
+    .replace(/Bearer\s+[^\s"']+/gi, "Bearer [redacted]")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 200);
+}
+
 export async function login(form: FormData) {
   try {
     await signIn("credentials", {
@@ -244,6 +256,23 @@ export async function submit(form: FormData): Promise<Result> {
       if (["P2025", "P2034"].includes(e.code))
         return { error: "This record changed. Refresh and try again." };
     }
+    const actionName = form.get("action");
+    const code =
+      e &&
+      typeof e === "object" &&
+      "code" in e &&
+      typeof (e as { code?: unknown }).code === "string"
+        ? (e as { code: string }).code
+        : undefined;
+    console.error("submit unexpected error", {
+      action: typeof actionName === "string" ? actionName : "unknown",
+      name: e instanceof Error ? e.name : typeof e,
+      ...(code ? { code } : {}),
+      message:
+        e instanceof Error
+          ? sanitizeErrorMessage(e.message)
+          : "Non-error thrown",
+    });
     return { error: "Could not save. Check your details and try again." };
   }
 }
