@@ -92,7 +92,17 @@ export default async function Bookings({
       {!list.length && <p>No {label(status).toLowerCase()} bookings.</p>}
       {list.map((b) => {
         const cust = custByPhone.get(b.phone);
-        const activePlan = cust?.machines.flatMap((m) => m.contracts)[0];
+        const matchedMachine =
+          cust?.machines.find(
+            (m) =>
+              (b.machineId && m.id === b.machineId) ||
+              (b.serial && m.serial === b.serial),
+          ) ?? null;
+        const activeContracts = matchedMachine
+          ? matchedMachine.contracts
+          : (cust?.machines.flatMap((m) => m.contracts) ?? []);
+        const activePlan =
+          activeContracts.length === 1 ? activeContracts[0] : null;
         const safeDate = iso(b.date) >= todayIso ? iso(b.date) : todayIso;
         const timing = (
           <>
@@ -121,11 +131,17 @@ export default async function Bookings({
                 {b.name} · {b.phone}
               </h2>
               <div className="row">
-                {activePlan && (
+                {activePlan ? (
                   <span className="pill green">
-                    {activePlan.planId === free ? "Free 1-Year" : activePlan.plan.name}
+                    {activePlan.planId === free
+                      ? "Free 1-Year"
+                      : activePlan.plan.name}
                   </span>
-                )}
+                ) : activeContracts.length > 1 ? (
+                  <span className="pill amber">
+                    {activeContracts.length} active plans
+                  </span>
+                ) : null}
                 <Badge status={b.status} />
               </div>
             </div>

@@ -193,11 +193,24 @@ export async function submit(form: FormData): Promise<Result> {
             : await checkPlanByCustomer(db, str.parse(f.name), phone),
         };
       }
-      const m = useSerial
-        ? await db.machine.findFirst({
-            where: { serial: serial.parse(f.serial), customer: { phone } },
-          })
-        : (await findCustomerMachine(db, str.parse(f.name), phone)).machine;
+      let m;
+      if (useSerial) {
+        m = await db.machine.findFirst({
+          where: { serial: serial.parse(f.serial), customer: { phone } },
+        });
+      } else {
+        const found = await findCustomerMachine(db, str.parse(f.name), phone);
+        ensure(
+          !found.ambiguous,
+          "Multiple purifiers found for this phone (" +
+            found.machines
+              .filter((x) => x.contracts.some((c) => c.end))
+              .map((x) => `${x.model} · ${x.serial}`)
+              .join(", ") +
+            "). Please enter the serial number to renew the right purifier.",
+        );
+        m = found.machine;
+      }
       ensure(m, messages.missing);
       const recent = await latest(db, m.id);
       const scheduled = !!recent?.start && recent.start > today();
@@ -231,6 +244,17 @@ export async function submit(form: FormData): Promise<Result> {
       const message = await digest(true);
       revalidatePath("/admin/digest");
       return { message };
+    }
+    const photoFiles =
+      action === "product"
+        ? form
+            .getAll("photos")
+            .filter((v): v is File => typeof v !== "string" && v.size > 0)
+        : [];
+    let uploadedUrls: string[] = [];
+    if (photoFiles.length) {
+      const { upload } = await import("./upload");
+      uploadedUrls = await Promise.all(photoFiles.map(upload));
     }
     const result = await db.$transaction(
       async (tx) => {
@@ -292,6 +316,15 @@ export async function submit(form: FormData): Promise<Result> {
                   str.parse(f.name),
                   phone,
                 );
+                ensure(
+                  !found.ambiguous,
+                  "Multiple purifiers found for this phone (" +
+                    found.machines
+                      .filter((x) => x.contracts.some((c) => c.end))
+                      .map((x) => `${x.model} · ${x.serial}`)
+                      .join(", ") +
+                    "). Please enter the serial number to renew the right purifier.",
+                );
                 return found.machine
                   ? { ...found.machine, customer: found.customer }
                   : null;
@@ -330,15 +363,7 @@ export async function submit(form: FormData): Promise<Result> {
           detail = { kind: f.kind };
           message = "WhatsApp link ready";
         } else {
-          detail = await manage(
-            tx,
-            action,
-            f,
-            form
-              .getAll("photos")
-              .filter((v): v is File => typeof v !== "string" && v.size > 0),
-            actor,
-          );
+          detail = await manage(tx, action, f, uploadedUrls, actor);
         }
         await tx.audit.update({
           where: { id: key },

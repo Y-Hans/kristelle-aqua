@@ -52,14 +52,17 @@ export function toCompareProduct(p: {
 }
 
 function parseTankLiters(p: CompareProduct): number | null {
-  const spec = p.specs.find((s) =>
-    /storage|capacity/i.test(s.name),
+  const spec = p.specs.find(
+    (s) =>
+      /storage|tank/i.test(s.name) &&
+      !/lph|l\/hr|per\s*hour|filtration|output/i.test(s.name + " " + s.value + " " + s.unit),
   );
   if (spec) {
     const nums = spec.value.match(/\d+(?:\.\d+)?/g);
     if (nums?.length) return Math.max(...nums.map(Number));
   }
-  const m = (p.name + " " + p.description).match(/(\d+(?:\.\d+)?)\s*(?:l|ltr|litre|liter)\b/i);
+  const text = (p.name + " " + p.description).replace(/\d+(?:\.\d+)?\s*(?:lph|l\/hr)\b/gi, "");
+  const m = text.match(/(\d+(?:\.\d+)?)\s*(?:l|ltr|litre|liter)\b/i);
   return m ? Number(m[1]) : null;
 }
 
@@ -70,10 +73,11 @@ export function buildSmartComparison(
   const q = question.toLowerCase();
   const budgetMatch = q.match(/(?:under|below|max|budget|upto|up to|₹|rs\.?)\s*(\d[\d,]{2,6})/i);
   const budget = budgetMatch ? Number(budgetMatch[1].replaceAll(",", "")) : null;
-  const wantsSmall = /small|2|3|budget|cheap|lowest|affordable|value/.test(q);
-  const wantsBig = /large|big|joint|5|6|7|family|office|commercial|heavy|tank|capacity/.test(q);
-  const wantsUtc = /under.?sink|under.?counter|utc|hidden|compact/.test(q);
-  const wantsHard = /hard|tds|ro|borewell|salty/.test(q);
+  const qNoBudget = q.replace(/(?:under|below|max|budget|upto|up to|₹|rs\.?)\s*\d[\d,]*/gi, " ");
+  const wantsSmall = /\b(small|compact|budget|cheap|lowest|affordable|value)\b|\b[1-3]\s*(?:people|person|member|members|bhk)\b/.test(qNoBudget);
+  const wantsBig = /\b(large|big|joint|family|office|commercial|heavy|tank|capacity)\b|\b(?:[5-9]|\d{2})\s*(?:people|person|member|members|bhk)\b/.test(qNoBudget);
+  const wantsUtc = /under.?sink|under.?counter|\butc\b|hidden|compact/.test(q);
+  const wantsHard = /\b(hard|tds|ro|borewell|salty)\b/.test(q);
 
   const scored = products.map((p) => {
     let score = 0;

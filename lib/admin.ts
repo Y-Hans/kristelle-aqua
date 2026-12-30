@@ -3,8 +3,14 @@ import { hash } from "bcryptjs";
 import { ensure } from "./access";
 import { Mode, Role, Payment, Spec, Q, free } from "./common";
 import { amount, date, optional, person, serial, spec, str, tel } from "./validation";
-import { confirmPlan, getSchedule, readOverrides, Tx } from "./contracts";
-import { add, days, iso, today } from "./dates";
+import {
+  confirmPlan,
+  getSchedule,
+  readOverrides,
+  validateSchedule,
+  Tx,
+} from "./contracts";
+import { add, day, days, iso, today } from "./dates";
 import { processBooking } from "./booking";
 export const ownerActions = [
   "product",
@@ -24,7 +30,7 @@ export async function manage(
   tx: Tx,
   action: string,
   f: Data,
-  files: File[],
+  uploadedUrls: string[] = [],
   actor = "",
 ) {
   const { id } = f;
@@ -81,9 +87,8 @@ export async function manage(
         ),
         "Use HTTPS image URLs or /products/ paths.",
       );
-      if (files.length) {
-        const { upload } = await import("./upload");
-        images.push(...(await Promise.all(files.map(upload))));
+      if (uploadedUrls.length) {
+        images.push(...uploadedUrls);
       }
       const values = {
         ...data,
@@ -238,6 +243,12 @@ export async function manage(
           postponedAt: stampedAt,
         });
       }
+      const allowPastEnd = f.allowPastEnd === "on";
+      const proposedSchedule = currentSchedule.map((s) => {
+        const ov = nextOverrides.find((o) => o.visit === s.visit);
+        return { visit: s.visit, date: ov ? day(ov.date) : s.date };
+      });
+      validateSchedule(proposedSchedule, c.end, allowPastEnd);
       await tx.contract.update({
         where: { id },
         data: { scheduleOverrides: nextOverrides },
@@ -248,6 +259,8 @@ export async function manage(
         to: iso(newDate),
         scope,
         reason,
+        extendedPastEnd:
+          allowPastEnd && !!c.end && proposedSchedule.some((s) => s.date > c.end!),
       };
     }
     case "markNotified": {

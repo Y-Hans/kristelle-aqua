@@ -116,6 +116,10 @@ export function PostponeForm({
           required={false}
           placeholder="e.g. Customer travelling"
         />
+        <label className="check">
+          <input type="checkbox" name="allowPastEnd" />
+          Allow extending beyond contract expiry (admin override)
+        </label>
       </Form>
     </details>
   );

@@ -48,6 +48,29 @@ export function getSchedule(c: {
   });
 }
 
+export function validateSchedule(
+  proposed: { visit: number; date: Date }[],
+  end: Date | null,
+  allowPastEnd = false,
+) {
+  const ordered = [...proposed].sort((a, b) => a.visit - b.visit);
+  for (let i = 0; i < ordered.length; i++) {
+    const cur = ordered[i];
+    if (!allowPastEnd && end && cur.date > end) {
+      ensure(
+        false,
+        `Visit ${cur.visit} (${display(cur.date)}) is after the contract end date (${display(end)}). Tick "Allow extending beyond contract expiry" to override.`,
+      );
+    }
+    if (i > 0 && cur.date < ordered[i - 1].date) {
+      ensure(
+        false,
+        `Visit ${cur.visit} (${display(cur.date)}) cannot be before Visit ${ordered[i - 1].visit} (${display(ordered[i - 1].date)}).`,
+      );
+    }
+  }
+}
+
 export async function findCustomerMachine(
   tx: Tx,
   name: string,
@@ -76,13 +99,19 @@ export async function findCustomerMachine(
         entered.includes(stored)),
     messages.missing,
   );
-  // Prefer the machine with the most recent dated contract; fall back to first machine.
+  // Prefer the machine with the most recent dated contract; flag ambiguity when > 1 machine exists.
   const ranked = [...customer.machines].sort((a, b) => {
     const ae = a.contracts.find((c) => c.end)?.end?.getTime() ?? 0;
     const be = b.contracts.find((c) => c.end)?.end?.getTime() ?? 0;
     return be - ae;
   });
-  return { customer, machine: ranked[0] ?? null };
+  const datedCount = ranked.filter((m) => m.contracts.some((c) => c.end)).length;
+  return {
+    customer,
+    machine: ranked[0] ?? null,
+    machines: ranked,
+    ambiguous: datedCount > 1,
+  };
 }
 
 export async function checkPlanByCustomer(

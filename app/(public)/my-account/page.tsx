@@ -105,37 +105,63 @@ export default async function MyAccount() {
         )}
         {customer.machines.map((m) => {
           const activeContract = m.contracts.find(
-            (c) => c.start! <= now && c.end! >= now,
+            (c) => c.start && c.end && c.start <= now && c.end >= now,
           );
-          const latestContract = activeContract ?? m.contracts[0];
-          const schedule = latestContract ? getSchedule(latestContract) : [];
+          const scheduledContract = m.contracts.find(
+            (c) => c.start && c.end && c.start > now,
+          );
+          const expiredContract = m.contracts.find((c) => c.end && c.end < now);
+          const shownContract =
+            activeContract ?? scheduledContract ?? expiredContract;
+          const statusLabel = !shownContract
+            ? null
+            : activeContract
+              ? shownContract.planId === free
+                ? "Free 1-Year Active"
+                : shownContract.plan.name + " Active"
+              : scheduledContract
+                ? "Scheduled · Starts " + display(shownContract.start!)
+                : "Expired";
+          const statusTone = activeContract
+            ? "pill green"
+            : scheduledContract
+              ? "pill amber"
+              : "pill red";
+          const schedule = shownContract ? getSchedule(shownContract) : [];
           const doneVisits =
-            latestContract?.visits.filter((v) => v.quota !== Quota.INNER) ?? [];
+            shownContract?.visits.filter((v) => v.quota !== Quota.INNER) ?? [];
           return (
             <article className="card stack" key={m.id}>
               <div className="between">
                 <h2>{m.model}</h2>
-                {latestContract &&
-                  (latestContract.end! < now ? (
-                    <span className="pill red">Expired</span>
-                  ) : (
-                    <span className="pill green">
-                      <ShieldCheck size={14} style={{ display: "inline", marginRight: 4 }} />
-                      {latestContract.planId === free
-                        ? "Free 1-Year Active"
-                        : latestContract.plan.name + " Active"}
-                    </span>
-                  ))}
+                {shownContract && (
+                  <span className={statusTone}>
+                    {activeContract && (
+                      <ShieldCheck
+                        size={14}
+                        style={{ display: "inline", marginRight: 4 }}
+                      />
+                    )}
+                    {statusLabel}
+                  </span>
+                )}
               </div>
-              {latestContract ? (
+              {activeContract && scheduledContract && (
+                <p className="pill amber" style={{ width: "fit-content" }}>
+                  Next plan scheduled: {scheduledContract.plan.name} (
+                  {display(scheduledContract.start!)} –{" "}
+                  {display(scheduledContract.end!)})
+                </p>
+              )}
+              {shownContract ? (
                 <>
                   <p>
-                    {display(latestContract.start!)} –{" "}
-                    {display(latestContract.end!)} ·{" "}
-                    {latestContract.visits.length} of{" "}
-                    {latestContract.free +
-                      latestContract.outer +
-                      latestContract.inner}{" "}
+                    {display(shownContract.start!)} –{" "}
+                    {display(shownContract.end!)} ·{" "}
+                    {shownContract.visits.length} of{" "}
+                    {shownContract.free +
+                      shownContract.outer +
+                      shownContract.inner}{" "}
                     visits used
                   </p>
                   {schedule.length > 0 && (

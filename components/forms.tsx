@@ -84,6 +84,17 @@ export function Form({
         </p>
       )}
       {status.message && !onDone && <p role="status">{status.message}</p>}
+      {status.url?.startsWith("https://wa.me/") && (
+        <a
+          href={status.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn outline-btn small wa-btn"
+          style={{ width: "fit-content" }}
+        >
+          Open WhatsApp →
+        </a>
+      )}
       <Button disabled={busy} variant={danger ? "destructive" : "default"}>
         {busy ? "Please wait…" : label}
       </Button>

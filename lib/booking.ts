@@ -68,16 +68,23 @@ export async function processBooking(tx: Tx, action: string, f: Data) {
       "Serial number belongs to another customer. Verify it by phone.",
     );
     if (!m && b.type === Type.PLAN_SERVICE) {
-      // Public bookings omit serial; auto-match an active plan machine on file for this phone.
+      // Public bookings omit serial; auto-match only when exactly one machine has an active plan.
       const machines = await tx.machine.findMany({
         where: { customerId: customer.id },
       });
+      const covered = [];
       for (const cand of machines) {
         if (await active(tx, cand.id, proposed.date)) {
-          m = cand;
-          break;
+          covered.push(cand);
         }
       }
+      ensure(
+        covered.length <= 1,
+        "Multiple active machines found for this phone (" +
+          covered.map((x) => `${x.model} · ${x.serial}`).join(", ") +
+          "). Enter the specific serial number before confirming.",
+      );
+      m = covered[0] ?? null;
     }
     const machine =
       m ||
