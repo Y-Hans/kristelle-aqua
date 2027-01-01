@@ -14,9 +14,14 @@ export default async function Audit({
     skip: (n - 1) * 50,
   });
   return (
-    <div className="stack">
-      <h1>Audit log</h1>
-      {!logs.length && <p>No events.</p>}
+    <div className="stack wide">
+      <div className="page-head">
+        <div>
+          <h1>Activity log</h1>
+          <p className="page-sub">Who changed what &amp; when</p>
+        </div>
+      </div>
+      {!logs.length && <p className="page-sub">No activity recorded yet.</p>}
       {logs.map((a) => (
         <details className="card" key={a.id}>
           <summary>

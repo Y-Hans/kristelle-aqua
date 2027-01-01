@@ -4,15 +4,17 @@ import { Role, Spec, readVariants, rupees } from "@/lib/common";
 import Editor from "@/components/editor";
 import { Form, Input } from "@/components/forms";
 import { AdminProductsToolbar } from "@/components/admin-products-toolbar";
+import { PackagePlus, FolderPlus } from "lucide-react";
 export default async function Products({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; category?: string }>;
+  searchParams: Promise<{ q?: string; category?: string; add?: string }>;
 }) {
   const owner = (await guard()).role === Role.OWNER;
   const sp = await searchParams;
   const q = sp.q?.trim() || "";
   const category = sp.category || "";
+  const addOpen = sp.add === "1";
   const categories = await db.category.findMany({ orderBy: { name: "asc" } });
   const products = await db.product.findMany({
     where: {
@@ -31,15 +33,26 @@ export default async function Products({
   });
   return (
     <div className="stack wide">
-      <h1>Products</h1>
+      <div className="page-head">
+        <div>
+          <h1>Products</h1>
+          <p className="page-sub">Catalog, photos &amp; prices</p>
+        </div>
+      </div>
       {owner && (
         <div className="stack">
-          <details className="card">
-            <summary>Add product</summary>
+          <details className="add-panel" open={addOpen}>
+            <summary>
+              <PackagePlus size={16} />
+              Add product
+            </summary>
             <Editor categories={categories} />
           </details>
-          <details className="card">
-            <summary>Add category</summary>
+          <details className="add-panel">
+            <summary>
+              <FolderPlus size={16} />
+              Add category
+            </summary>
             <Form action="category">
               <Input title="Category name" name="name" />
               <label>
@@ -64,9 +77,9 @@ export default async function Products({
         categories={categories.map((c) => c.name)}
       />
       <p className="muted-count">
-        Showing {products.length} {products.length === 1 ? "product" : "products"}
+        {products.length} {products.length === 1 ? "product" : "products"}
       </p>
-      {!products.length && <p>No matching products.</p>}
+      {!products.length && <p className="page-sub">No matching products.</p>}
       {products.map((p) => {
         const variants = readVariants(p.fields);
         const priceLabel = !p.price
@@ -77,7 +90,30 @@ export default async function Products({
         return (
           <details key={p.id + p.updatedAt.toISOString()} className="card">
             <summary>
-              {p.name} · {p.category} · {priceLabel}
+              <div className="summary-row">
+                <div className="summary-main">
+                  {p.images[0] ? (
+                    <img
+                      src={p.images[0]}
+                      alt=""
+                      className="prod-thumb"
+                      decoding="async"
+                    />
+                  ) : (
+                    <div className="prod-thumb" aria-hidden />
+                  )}
+                  <div>
+                    <strong>{p.name}</strong>
+                    <p className="page-sub">{p.category}</p>
+                  </div>
+                </div>
+                <div className="row">
+                  <span className={p.price ? "pill green" : "pill amber"}>
+                    {priceLabel}
+                  </span>
+                  <span className="edit-chip">{owner ? "Edit" : "View"}</span>
+                </div>
+              </div>
             </summary>
             {owner ? (
               <div className="stack">

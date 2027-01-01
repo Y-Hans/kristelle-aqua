@@ -2,6 +2,7 @@ import { guard } from "@/lib/access";
 import { Role } from "@/lib/common";
 import { db } from "@/lib/db";
 import { Form, Input } from "@/components/forms";
+import { UserPlus } from "lucide-react";
 export default async function Staff() {
   await guard(true);
   const staff = await db.user.findMany({
@@ -19,17 +20,36 @@ export default async function Staff() {
   );
   return (
     <div className="stack wide">
-      <h1>Staff</h1>
-      <Form action="staff" label="Create account" className="card">
-        <Input name="name" title="Name" />
-        <Input title="Email" name="email" type="email" />
-        {password}
-      </Form>
-      {!staff.length && <p>No active staff accounts.</p>}
+      <div className="page-head">
+        <div>
+          <h1>Staff</h1>
+          <p className="page-sub">Manage staff login accounts</p>
+        </div>
+      </div>
+      <details className="add-panel" open={!staff.length}>
+        <summary>
+          <UserPlus size={16} />
+          Add staff account
+        </summary>
+        <Form action="staff" label="Create account">
+          <div className="grid2">
+            <Input name="name" title="Name" />
+            <Input title="Email" name="email" type="email" />
+          </div>
+          {password}
+        </Form>
+      </details>
+      {!staff.length && <p className="page-sub">No active staff accounts.</p>}
       {staff.map((u) => (
         <details className="card" key={u.id}>
           <summary>
-            {u.name} · {u.email}
+            <div className="summary-row">
+              <div>
+                <strong>{u.name}</strong>
+                <p className="page-sub">{u.email}</p>
+              </div>
+              <span className="edit-chip">Manage</span>
+            </div>
           </summary>
           <div className="stack">
             <Form id={u.id} action="reset" label="Reset password">

@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { days, display, iso, today } from "@/lib/dates";
 import { Form, Input } from "@/components/forms";
 import { Send } from "@/components/admin";
+import { BellPlus } from "lucide-react";
 import type { Reminder } from "@prisma/client";
 
 function ReminderCard({ r, now }: { r: Reminder; now: Date }) {
@@ -54,8 +55,13 @@ function ReminderCard({ r, now }: { r: Reminder; now: Date }) {
   );
 }
 
-export default async function RemindersPage() {
+export default async function RemindersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ add?: string }>;
+}) {
   await guard();
+  const addOpen = (await searchParams).add === "1";
   const now = today();
   const all = await db.reminder.findMany({ orderBy: { dueDate: "asc" } });
   const open = all.filter((r) => !r.done);
@@ -75,13 +81,17 @@ export default async function RemindersPage() {
 
   return (
     <div className="stack wide">
-      <h1>Reminders</h1>
-      <p>
-        Save any future follow-up, stock order, installation, or customer call
-        so it appears on your Dashboard and morning digest.
-      </p>
-      <details className="card" open={!all.length}>
-        <summary>Add reminder</summary>
+      <div className="page-head">
+        <div>
+          <h1>Reminders</h1>
+          <p className="page-sub">Follow-ups, stock &amp; customer calls</p>
+        </div>
+      </div>
+      <details className="add-panel" open={addOpen || !all.length}>
+        <summary>
+          <BellPlus size={16} />
+          Add reminder
+        </summary>
         <Form action="reminder" label="Save reminder">
           <Input
             title="Reminder title"

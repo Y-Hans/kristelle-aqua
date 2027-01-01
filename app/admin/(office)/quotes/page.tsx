@@ -5,6 +5,7 @@ import { Badge, options } from "@/components/admin";
 import { Form, Select } from "@/components/forms";
 import Link from "next/link";
 import { QuotePanel } from "@/components/quote";
+import { Plus } from "lucide-react";
 export default async function Quotes({
   searchParams,
 }: {
@@ -37,9 +38,17 @@ export default async function Quotes({
   });
   return (
     <div className="stack wide">
-      <h1>Received quotes</h1>
-      <details className="card">
-        <summary>Create request for a caller</summary>
+      <div className="page-head">
+        <div>
+          <h1>Quotes</h1>
+          <p className="page-sub">Price requests &amp; caller enquiries</p>
+        </div>
+      </div>
+      <details className="add-panel">
+        <summary>
+          <Plus size={16} />
+          New quote
+        </summary>
         {!products.length && <p>No quote products.</p>}
         {products.map((p) => (
           <details key={p.id}>
@@ -77,7 +86,18 @@ export default async function Quotes({
       {list.map((q) => (
         <details key={q.id} id={q.id} className="card">
           <summary>
-            {q.name} · {q.productName} <Badge status={q.status} />
+            <div className="summary-row">
+              <div>
+                <strong>{q.name}</strong>
+                <p className="page-sub">
+                  {q.productName} · {q.phone}
+                </p>
+              </div>
+              <div className="row">
+                <Badge status={q.status} />
+                <span className="edit-chip">Open</span>
+              </div>
+            </div>
           </summary>
           <div className="stack">
             <p>

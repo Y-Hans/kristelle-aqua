@@ -29,7 +29,18 @@ const iconMap = {
   Audit: FileText,
 } as const;
 
-export function AdminNavLinks({ routes }: { routes: string[] }) {
+const labels: Record<string, string> = {
+  Digest: "Daily email",
+  Audit: "Activity log",
+};
+
+export function AdminNavLinks({
+  routes,
+  badges = {},
+}: {
+  routes: string[];
+  badges?: Record<string, number>;
+}) {
   const pathname = usePathname();
   return (
     <>
@@ -41,14 +52,28 @@ export function AdminNavLinks({ routes }: { routes: string[] }) {
             ? pathname === "/admin"
             : pathname === href || pathname.startsWith(href + "/");
         const Icon = iconMap[title as keyof typeof iconMap] ?? LayoutDashboard;
+        const count = badges[title] ?? 0;
+        const displayTitle = labels[title] ?? title;
         return (
           <Link
             key={title}
             href={href}
             aria-current={active ? "page" : undefined}
           >
-            <Icon size={19} aria-hidden />
-            {title}
+            <Icon size={18} aria-hidden />
+            <span>{displayTitle}</span>
+            {count > 0 && (
+              <span
+                className={
+                  "nav-badge" +
+                  (title === "Reminders" || title === "Renewals"
+                    ? " amber"
+                    : "")
+                }
+              >
+                {count > 99 ? "99+" : count}
+              </span>
+            )}
           </Link>
         );
       })}

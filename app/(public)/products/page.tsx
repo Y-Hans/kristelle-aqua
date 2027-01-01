@@ -11,6 +11,7 @@ export const dynamic = "force-dynamic";
 const order = [
   "Domestic RO",
   "Industrial RO",
+  "RO Spare Parts",
   "Water Cooler",
   "Geyser",
   "Water Softener",

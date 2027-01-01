@@ -5,15 +5,17 @@ import { today, display, iso } from "@/lib/dates";
 import { Form, Input, Select } from "@/components/forms";
 import { Badge, Pay, Send, options } from "@/components/admin";
 import { Book } from "@/components/book";
+import { CalendarPlus } from "lucide-react";
 import Link from "next/link";
 export default async function Bookings({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: B; q?: string }>;
+  searchParams: Promise<{ status?: B; q?: string; add?: string }>;
 }) {
   await guard();
   const sp = await searchParams;
   const s = sp.status;
+  const addOpen = sp.add === "1";
   const q = sp.q?.trim() || "";
   const digits = phone(q);
   const status = s && Object.values(B).includes(s) ? s : B.PENDING;
@@ -58,9 +60,17 @@ export default async function Bookings({
   const todayIso = iso(now);
   return (
     <div className="stack wide">
-      <h1>Bookings</h1>
-      <details className="card">
-        <summary>New booking for a caller</summary>
+      <div className="page-head">
+        <div>
+          <h1>Bookings</h1>
+          <p className="page-sub">Confirm, reschedule &amp; complete visits</p>
+        </div>
+      </div>
+      <details className="add-panel" open={addOpen}>
+        <summary>
+          <CalendarPlus size={16} />
+          New booking
+        </summary>
         <Book admin settings={settings} />
       </details>
       <form className="toolbar" action="/admin/bookings">

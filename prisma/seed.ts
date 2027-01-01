@@ -5,18 +5,32 @@ import { hash } from "bcryptjs";
 async function seed() {
   const email = process.env.OWNER_EMAIL || process.env.ADMIN_EMAIL;
   const password = process.env.OWNER_PASSWORD;
-  if (!email || !password || password.length < 12)
-    throw Error("Set owner email and a strong OWNER_PASSWORD");
-  await db.user.upsert({
-    where: { email },
-    update: {},
-    create: {
-      email,
-      name: "Raja Wadhwani",
-      password: await hash(password, 12),
-      role: Role.OWNER,
-    },
-  });
+  if (email || password) {
+    if (!email || !password || password.length < 12)
+      throw Error(
+        "Set both OWNER_EMAIL and an OWNER_PASSWORD of at least 12 characters.",
+      );
+    await db.user.upsert({
+      where: { email },
+      update: {},
+      create: {
+        email,
+        name: "Raja Wadhwani",
+        password: await hash(password, 12),
+        role: Role.OWNER,
+      },
+    });
+  } else {
+    const existingOwner = await db.user.findFirst({
+      where: { role: Role.OWNER, deletedAt: null },
+      select: { email: true },
+    });
+    if (!existingOwner) {
+      console.warn(
+        "No OWNER account exists yet. Settings, plans, and categories will still be seeded. To create the first owner, run again with OWNER_EMAIL and OWNER_PASSWORD (12+ chars) set.",
+      );
+    }
+  }
   await db.settings.upsert({ where: { id: 1 }, update: {}, create: {} });
   await db.plan.createMany({
     skipDuplicates: true,

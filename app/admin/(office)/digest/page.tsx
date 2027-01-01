@@ -20,27 +20,32 @@ export default async function Digest() {
   });
   return (
     <div className="stack wide">
-      <h1>Morning digest</h1>
+      <div className="page-head">
+        <div>
+          <h1>Daily email report</h1>
+          <p className="page-sub">9:00 AM summary, errors &amp; customer links</p>
+        </div>
+      </div>
       <div className="card stack">
-        <h2>09:00 IST</h2>
+        <h2>Today&apos;s email (9:00 AM IST)</h2>
         <p>
           {last
             ? last.sentAt
               ? "Sent " + time(last.sentAt)
               : last.error || "In progress"
-            : "No digest recorded."}
+            : "No email sent yet."}
         </p>
-        <Form action="retry" label="Retry today’s digest" />
+        <Form action="retry" label="Send again now" />
       </div>
-      <h2>Recent email failures</h2>
-      {!errors.length && <p>No failures.</p>}
+      <h2>Email errors</h2>
+      {!errors.length && <p className="page-sub">No failures.</p>}
       {errors.map((e) => (
         <p key={e.id}>
           {time(e.createdAt)} · {e.target} · {e.error}
         </p>
       ))}
-      <h2>Active history links</h2>
-      {!links.length && <p>No active links.</p>}
+      <h2>Active customer history links</h2>
+      {!links.length && <p className="page-sub">No active links.</p>}
       {links.map((l) => (
         <div className="card between" key={l.id}>
           {l.customer.name} · {l.customer.phone} · Expires {time(l.expires)}

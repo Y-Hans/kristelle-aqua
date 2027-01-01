@@ -7,14 +7,23 @@ import { latest } from "@/lib/contracts";
 import { display, period, today } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { RenewLookupForm } from "@/components/renew-form";
+import { RefreshCw } from "lucide-react";
 export default async function Renewals() {
   await guard();
   const { expiring, scheduled, renewals, overdue } = await queues();
   return (
     <div className="stack wide">
-      <h1>Renewals</h1>
-      <details className="card">
-        <summary>Request for a caller</summary>
+      <div className="page-head">
+        <div>
+          <h1>Renewals</h1>
+          <p className="page-sub">Pending payments &amp; expiring plans</p>
+        </div>
+      </div>
+      <details className="add-panel">
+        <summary>
+          <RefreshCw size={16} />
+          Renew for a caller
+        </summary>
         <RenewLookupForm />
       </details>
       <h2>Awaiting payment</h2>

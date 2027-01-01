@@ -17,6 +17,7 @@ const tech = { name: "Mineral tech", value: "Zinc, Copper & Alkaline" };
 export const catalogCategories = [
   { name: "Domestic RO", quoteOnly: false },
   { name: "Industrial RO", quoteOnly: false },
+  { name: "RO Spare Parts", quoteOnly: false },
   { name: "Water Cooler", quoteOnly: true },
   { name: "Geyser", quoteOnly: true },
   { name: "Other", quoteOnly: false },
@@ -693,13 +694,711 @@ export const catalogProducts: CatalogItem[] = [
   {
     slug: "ro-pressure-tank",
     name: "RO Pressure Storage Tank",
-    category: "Other",
+    category: "RO Spare Parts",
     description:
       "High-grade pressurized water storage tank compatible with domestic under-the-counter and commercial RO systems.",
     images: ["/products/ro-pressure-tank.webp"],
     mode: Mode.CALL_FOR_QUOTE,
     price: null,
     specs: [{ name: "Type", value: "Hydro-pneumatic storage tank" }],
+  },
+
+  // --- Batch 2: Geysers, Industrial RO & RO Spare Parts (31 Dec 2026 – 1 Jan 2027) ---
+  {
+    slug: "instant-geyser-3l",
+    name: "3L Instant Water Geyser (4500W)",
+    category: "Geyser",
+    description:
+      "Compact 3 L vertical wall-mount instant electric water heater with 4500W heating element, rust-proof body, and 8 bar pressure rating.",
+    images: [
+      "/products/instant-geyser-3l.webp",
+      "/products/instant-geyser-3l-dims.webp",
+    ],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [
+      { name: "Capacity", value: "3", unit: "L" },
+      { name: "Wattage", value: "4500", unit: "W" },
+      { name: "Pressure", value: "8", unit: "bar" },
+    ],
+  },
+  {
+    slug: "ao-smith-instant-geyser",
+    name: "AO Smith Instant Water Geyser",
+    category: "Geyser",
+    description:
+      "Compact red-and-white instant electric water geyser ideal for kitchens and bathrooms. Contact us for capacity options and latest price.",
+    images: ["/products/ao-smith-instant-geyser.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Type", value: "Instant water heater" }],
+  },
+  {
+    slug: "ao-smith-elegance-prime-geyser",
+    name: "AO Smith Elegance Prime Storage Geyser",
+    category: "Geyser",
+    description:
+      "Wall-mount storage water heater with Blue Diamond glass-lined tank for durability and hard-water resistance.",
+    images: ["/products/ao-smith-elegance-prime-geyser.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [
+      { name: "Type", value: "Storage water heater" },
+      { name: "Tank", value: "Blue Diamond glass-lined" },
+    ],
+  },
+  {
+    slug: "haier-estile-geyser",
+    name: "Haier Estile Storage Water Geyser",
+    category: "Geyser",
+    description:
+      "Vertical electric storage water geyser designed for everyday home use. Contact us for litre capacities and price.",
+    images: ["/products/haier-estile-geyser.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Type", value: "Storage water heater" }],
+  },
+  {
+    slug: "bajaj-instant-geyser",
+    name: "Bajaj Instant Water Geyser",
+    category: "Geyser",
+    description:
+      "Sleek compact wall-mount instant electric water heater with LED power indicator. Contact us for price and availability.",
+    images: ["/products/bajaj-instant-geyser.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Type", value: "Instant water heater" }],
+  },
+  {
+    slug: "domestic-ro-external-prefilter",
+    name: "RO Water Purifier with External Pre-Filter Set",
+    category: "Domestic RO",
+    description:
+      "Domestic wall-mount RO water purifier paired with a multi-stage external pre-filter housing assembly for muddy or high-TDS water.",
+    images: ["/products/domestic-ro-external-prefilter.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Includes", value: "External pre-filter set" }],
+  },
+  {
+    slug: "industrial-ro-frp-outdoor",
+    name: "Outdoor Commercial FRP RO Plant (Twin Vessel)",
+    category: "Industrial RO",
+    description:
+      "Heavy-duty outdoor commercial/industrial RO plant featuring twin FRP pressure vessels, dosing tank, and stainless-steel skid plumbing.",
+    images: ["/products/industrial-ro-frp-outdoor.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Type", value: "Twin FRP vessel plant" }],
+  },
+  {
+    slug: "industrial-ro-membrane-4040",
+    name: "Industrial RO Membrane Element (Thin Film Composite)",
+    category: "RO Spare Parts",
+    description:
+      "Commercial-grade thin film composite reverse osmosis membrane element for industrial and high-capacity RO plants.",
+    images: ["/products/industrial-ro-membrane-4040.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Type", value: "Industrial TFC membrane" }],
+  },
+
+  // --- RO Booster Pumps ---
+  {
+    slug: "booster-pump-100gpd-red",
+    name: "100 GPD RO Booster Pump (Red)",
+    category: "RO Spare Parts",
+    description:
+      "High-pressure 100 GPD diaphragm booster pump suitable for domestic and small commercial RO water purifiers.",
+    images: [
+      "/products/booster-pump-100gpd-red.webp",
+      "/products/booster-pump-100gpd-red-upright.webp",
+    ],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Capacity", value: "100 GPD" }],
+  },
+  {
+    slug: "booster-pump-100gpd-gold",
+    name: "100 GPD RO Booster Pump (Gold)",
+    category: "RO Spare Parts",
+    description:
+      "Heavy-duty gold-body 100 GPD diaphragm booster pump for reliable water pressure in RO purification systems.",
+    images: [
+      "/products/booster-pump-100gpd-gold.webp",
+      "/products/booster-pump-100gpd-gold-upright.webp",
+    ],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Capacity", value: "100 GPD" }],
+  },
+  {
+    slug: "booster-pump-pro-100gpd",
+    name: "PRO-100 GPD Diaphragm Booster Pump",
+    category: "RO Spare Parts",
+    description:
+      "24V DC PRO-100 GPD diaphragm booster pump built for quiet operation and steady RO membrane pressure.",
+    images: [
+      "/products/booster-pump-pro-100gpd.webp",
+      "/products/booster-pump-pro-100gpd-upright.webp",
+    ],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [
+      { name: "Capacity", value: "100 GPD" },
+      { name: "Voltage", value: "24V DC" },
+    ],
+  },
+  {
+    slug: "booster-pump-novo-100gpd",
+    name: "Novo Silver 100 GPD Booster Pump",
+    category: "RO Spare Parts",
+    description:
+      "24V DC 100 GPD RO booster pump with up to 125 PSI max pressure for consistent domestic RO output.",
+    images: ["/products/booster-pump-novo-100gpd.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [
+      { name: "Capacity", value: "100 GPD" },
+      { name: "Max pressure", value: "125 PSI" },
+    ],
+  },
+  {
+    slug: "booster-pump-gold-100gpd",
+    name: "Gold-100 GPD Booster Pump (Box Pack)",
+    category: "RO Spare Parts",
+    description:
+      "100 GPD high-flow RO booster pump designed for long life and stable pressure in domestic water purifiers.",
+    images: ["/products/booster-pump-gold-100gpd.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Capacity", value: "100 GPD" }],
+  },
+  {
+    slug: "booster-pump-crystal-200gpd",
+    name: "Crystal 200 GPD Booster Pump",
+    category: "RO Spare Parts",
+    description:
+      "High-output 200 GPD diaphragm booster pump ideal for higher-flow domestic and small commercial RO setups.",
+    images: ["/products/booster-pump-crystal-200gpd.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Capacity", value: "200 GPD" }],
+  },
+  {
+    slug: "booster-pump-hydrox-series",
+    name: "Commercial RO Booster Pumps (100 / 150 / 300 GPD)",
+    category: "RO Spare Parts",
+    description:
+      "Heavy-duty diaphragm booster pump range available in 100 GPD, 150 GPD, and 300 GPD ratings for domestic and commercial RO plants.",
+    images: ["/products/booster-pump-hydrox-series.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Options", value: "100 / 150 / 300 GPD" }],
+  },
+
+  // --- Valves, Switches, Electrical & Fittings ---
+  {
+    slug: "solenoid-valve-24v",
+    name: "24V DC Solenoid Valve (SV)",
+    category: "RO Spare Parts",
+    description:
+      "Automatic 24V DC solenoid shut-off valve (SV) to control water inlet flow in RO water purifiers.",
+    images: [
+      "/products/solenoid-valve-24v.webp",
+      "/products/solenoid-valve-24v-front.webp",
+    ],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Voltage", value: "24V DC" }],
+  },
+  {
+    slug: "four-way-valve",
+    name: "4-Way Auto Shut-Off Valve",
+    category: "RO Spare Parts",
+    description:
+      "Mechanical 4-way auto shut-off valve that stops feed water flow when the RO storage tank is full.",
+    images: ["/products/four-way-valve.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Type", value: "4-way mechanical valve" }],
+  },
+  {
+    slug: "ro-float-valve",
+    name: "RO Float Valve with Micro Switch",
+    category: "RO Spare Parts",
+    description:
+      "Tank-level float valve assembly with micro switch for automatic pump shut-off in RO water purifiers.",
+    images: ["/products/ro-float-valve.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Type", value: "Tank float switch" }],
+  },
+  {
+    slug: "ro-low-pressure-switch",
+    name: "RO Low Pressure Switch (LPS)",
+    category: "RO Spare Parts",
+    description:
+      "Safety low-pressure switch that cuts off the RO booster pump automatically when inlet water supply drops.",
+    images: ["/products/ro-low-pressure-switch.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Type", value: "Low pressure sensor" }],
+  },
+  {
+    slug: "ro-micro-switch-assy",
+    name: "RO Switch Assembly with Wiring Harness",
+    category: "RO Spare Parts",
+    description:
+      "Replacement pressure/solenoid switch assembly with pre-wired connector for domestic RO systems.",
+    images: ["/products/ro-micro-switch-assy.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Type", value: "Wired switch assembly" }],
+  },
+  {
+    slug: "ro-smps-adapter-24v",
+    name: "RO SMPS Power Adapter (24V DC, 2.5A)",
+    category: "RO Spare Parts",
+    description:
+      "Universal 24V DC 2.5A SMPS power supply adapter compatible with domestic RO pumps and solenoid valves.",
+    images: ["/products/ro-smps-adapter-24v.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Output", value: "24V DC · 2.5A" }],
+  },
+  {
+    slug: "ro-flow-restrictor-450",
+    name: "RO Flow Restrictor (FR 450 ml)",
+    category: "RO Spare Parts",
+    description:
+      "450 ml/min flow restrictor (FR) to maintain optimal membrane pressure and balanced reject water flow.",
+    images: ["/products/ro-flow-restrictor-450.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Rating", value: "450 ml/min" }],
+  },
+  {
+    slug: "ro-elbow-connectors",
+    name: "RO Push-Fit Elbow Connectors Set",
+    category: "RO Spare Parts",
+    description:
+      "Leak-proof food-grade push-fit elbow connectors for 1/4-inch RO tubing and filter housings.",
+    images: ["/products/ro-elbow-connectors.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Type", value: "Push-fit elbow set" }],
+  },
+  {
+    slug: "ro-faucet-tap-black",
+    name: "Black RO Water Dispenser Tap",
+    category: "RO Spare Parts",
+    description:
+      "Durable food-grade black RO storage tank faucet/tap with smooth lever action and leak-proof washer.",
+    images: ["/products/ro-faucet-tap-black.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Color", value: "Black" }],
+  },
+  {
+    slug: "ro-housing-spanner-wrench",
+    name: "RO Housing Spanner Wrench Pair",
+    category: "RO Spare Parts",
+    description:
+      "Heavy-duty opener wrench set for easy removal and tightening of pre-filter and membrane housings.",
+    images: ["/products/ro-housing-spanner-wrench.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Pack", value: "2 wrenches" }],
+  },
+  {
+    slug: "ro-antiscalant-balls",
+    name: "Antiscalant Descaler Balls",
+    category: "RO Spare Parts",
+    description:
+      "Food-grade polyphosphate antiscalant balls to prevent scale buildup inside pre-filters and RO membranes.",
+    images: ["/products/ro-antiscalant-balls.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Use", value: "Scale prevention" }],
+  },
+
+  // --- Housings ---
+  {
+    slug: "inline-filter-black-housing",
+    name: "Black Concealed Filter Housing Set",
+    category: "RO Spare Parts",
+    description:
+      "Heavy-duty black inline and membrane filter housing set for RO water purifier assemblies.",
+    images: ["/products/inline-filter-black-housing.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Color", value: "Black" }],
+  },
+  {
+    slug: "pre-filter-housing-set",
+    name: "Pre-Filter Housing Set (Clear & Blue)",
+    category: "RO Spare Parts",
+    description:
+      "10-inch external pre-filter housing bowls with top caps, available in transparent and blue finishes.",
+    images: ["/products/pre-filter-housing-set.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Size", value: "10 inch" }],
+  },
+  {
+    slug: "pre-filter-housing-bw",
+    name: "Pre-Filter Housing (Black & White)",
+    category: "RO Spare Parts",
+    description:
+      "Pressure-tested external pre-filter housing bowls available in matte black and white finishes.",
+    images: ["/products/pre-filter-housing-bw.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Colors", value: "Black & White" }],
+  },
+  {
+    slug: "ro-twin-pre-filter-housing",
+    name: "Twin Pre-Filter Housing Assembly",
+    category: "RO Spare Parts",
+    description:
+      "Dual-stage wall-mount pre-filter housing unit pre-plumbed with shut-off valves for heavy sediment filtration.",
+    images: ["/products/ro-twin-pre-filter-housing.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Stages", value: "2-stage twin bowl" }],
+  },
+  {
+    slug: "membrane-housing-standard",
+    name: "Standard RO Membrane Housing",
+    category: "RO Spare Parts",
+    description:
+      "100% food-grade standard RO membrane housing with silicone O-ring, pressure tested up to 15 kg.",
+    images: ["/products/membrane-housing-standard.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Pressure test", value: "15 kg" }],
+  },
+  {
+    slug: "membrane-housing-heavy-250gm",
+    name: "Heavy RO Membrane Housing (250 gm)",
+    category: "RO Spare Parts",
+    description:
+      "Reinforced 250 gm heavy-duty RO membrane housing with silicone O-ring for leak-proof domestic RO installations.",
+    images: ["/products/membrane-housing-heavy-250gm.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Weight", value: "250 gm" }],
+  },
+
+  // --- RO Membranes ---
+  {
+    slug: "ro-membrane-100gpd",
+    name: "100 GPD Reverse Osmosis Membrane",
+    category: "RO Spare Parts",
+    description:
+      "High-rejection 100 GPD RO membrane element suitable for domestic water purifiers with hard/high-TDS water.",
+    images: ["/products/ro-membrane-100gpd.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Capacity", value: "100 GPD" }],
+  },
+  {
+    slug: "ro-membrane-champion",
+    name: "Champion High-Flow RO Membrane (Up to 1200 TDS)",
+    category: "RO Spare Parts",
+    description:
+      "NSF-certified RO membrane with 97% salt rejection, available in 75 / 80 / 100 GPD (11 / 13 / 15 layers) for up to 1200 TDS.",
+    images: ["/products/ro-membrane-champion.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [
+      { name: "Max TDS", value: "1200 ppm" },
+      { name: "Options", value: "75 / 80 / 100 GPD" },
+    ],
+  },
+  {
+    slug: "ro-membrane-turbo",
+    name: "Turbo High-TDS RO Membrane (Up to 4000 TDS)",
+    category: "RO Spare Parts",
+    description:
+      "High-TDS RO membrane with 97% salt rejection, available in 75 / 80 / 100 GPD (11 / 13 / 15 layers) for borewell water up to 4000 TDS.",
+    images: ["/products/ro-membrane-turbo.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [
+      { name: "Max TDS", value: "4000 ppm" },
+      { name: "Options", value: "75 / 80 / 100 GPD" },
+    ],
+  },
+  {
+    slug: "ro-concealed-membrane-module",
+    name: "Concealed RO Membrane Housing Module",
+    category: "RO Spare Parts",
+    description:
+      "Sealed concealed-type RO membrane housing cartridge for quick, hygienic, tool-free replacement.",
+    images: ["/products/ro-concealed-membrane-module.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Type", value: "Sealed concealed module" }],
+  },
+
+  // --- Inline, Carbon, Mineral & Spun Filter Cartridges ---
+  {
+    slug: "inline-filter-delux-kit",
+    name: "Delux+ Inline Filter Kit",
+    category: "RO Spare Parts",
+    description:
+      "Complete inline replacement kit including Pre-Carbon, Post-Carbon, Sediment filter cartridges, and push-fit fittings.",
+    images: ["/products/inline-filter-delux-kit.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Type", value: "Inline service kit" }],
+  },
+  {
+    slug: "inline-filter-diamond-plain",
+    name: "Diamond Plain Inline Filter Set",
+    category: "RO Spare Parts",
+    description:
+      "Sediment and carbon inline filter cartridge pair for routine RO purifier maintenance.",
+    images: ["/products/inline-filter-diamond-plain.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Includes", value: "Sediment + Carbon" }],
+  },
+  {
+    slug: "inline-filter-platinum-plain",
+    name: "Platinum Plain Inline Filter Set",
+    category: "RO Spare Parts",
+    description:
+      "Premium sediment and carbon inline filter cartridge pair designed for clean taste and odor removal.",
+    images: ["/products/inline-filter-platinum-plain.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Includes", value: "Sediment + Carbon" }],
+  },
+  {
+    slug: "inline-filter-sediment-carbon",
+    name: "Inline Sediment & Carbon Filter Set",
+    category: "RO Spare Parts",
+    description:
+      "Imported-carbon inline sediment and carbon cartridge set compatible with most domestic RO purifiers.",
+    images: ["/products/inline-filter-sediment-carbon.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Includes", value: "Sediment + Carbon" }],
+  },
+  {
+    slug: "inline-filter-ps02-kit",
+    name: "PS-02 Inline Filter Cartridge Set (10\")",
+    category: "RO Spare Parts",
+    description:
+      "10-inch push-type inline filter cartridge set for sediment, pre-carbon, and post-carbon replacement.",
+    images: ["/products/inline-filter-ps02-kit.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Size", value: "10 inch" }],
+  },
+  {
+    slug: "filtration-kit-3pcs",
+    name: "3-Piece Push-Type Filtration Kit (8\")",
+    category: "RO Spare Parts",
+    description:
+      "Complete 3-piece 8-inch push-type filter kit (UDF, PPF, GAC) for convenient yearly RO filter replacement.",
+    images: ["/products/filtration-kit-3pcs.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Pack", value: "3 cartridges (8 inch)" }],
+  },
+  {
+    slug: "universal-filter-basket-kit",
+    name: "Universal ZnCu Alkaline Filter Kit",
+    category: "RO Spare Parts",
+    description:
+      "All-in-one replacement filter kit containing Spun, Sediment, Carbon, and Zinc-Copper Alkaline cartridges.",
+    images: ["/products/universal-filter-basket-kit.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Includes", value: "Spun, Sediment, Carbon & ZnCu" }],
+  },
+  {
+    slug: "inline-filter-replaceable-2pc",
+    name: "2-Piece Replaceable Inline Filter Set",
+    category: "RO Spare Parts",
+    description:
+      "Sediment and carbon inline filter cartridge combo with quick-connect push fittings.",
+    images: ["/products/inline-filter-replaceable-2pc.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Pack", value: "2 pieces" }],
+  },
+  {
+    slug: "inline-filter-3pc-pack",
+    name: "3-Piece Inline Filter Cartridge Pack",
+    category: "RO Spare Parts",
+    description:
+      "Value pack of three domestic RO inline replacement cartridges for scheduled service visits.",
+    images: ["/products/inline-filter-3pc-pack.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Pack", value: "3 pieces" }],
+  },
+  {
+    slug: "inline-filter-carbon-sediment-pair",
+    name: "Carbon & Sediment Inline Filter Pair",
+    category: "RO Spare Parts",
+    description:
+      "Matched pair of inline sediment and activated carbon cartridges for domestic RO purifiers.",
+    images: ["/products/inline-filter-carbon-sediment-pair.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Pack", value: "Carbon + Sediment" }],
+  },
+  {
+    slug: "ro-filter-range-combo",
+    name: "Multi-Stage RO Filter Cartridge Range",
+    category: "RO Spare Parts",
+    description:
+      "Full range of inline sediment, carbon, and post-filter cartridges suitable for domestic RO systems.",
+    images: ["/products/ro-filter-range-combo.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Type", value: "Multi-stage filter set" }],
+  },
+  {
+    slug: "gac-cto-carbon-cartridges",
+    name: "GAC & CTO Activated Carbon Cartridges (10\" & 20\")",
+    category: "RO Spare Parts",
+    description:
+      "Granular (GAC) and block (CTO) activated carbon filter cartridges available in 10-inch and 20-inch sizes.",
+    images: ["/products/gac-cto-carbon-cartridges.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Sizes", value: "10\" & 20\"" }],
+  },
+  {
+    slug: "cto-carbon-block-filter",
+    name: "CTO Activated Carbon Block Cartridge",
+    category: "RO Spare Parts",
+    description:
+      "High-density coconut-shell activated carbon block filter for chlorine, odor, and chemical reduction.",
+    images: ["/products/cto-carbon-block-filter.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Media", value: "Coconut activated carbon" }],
+  },
+  {
+    slug: "ro-mineral-cartridge",
+    name: "RO Mineral Cartridge",
+    category: "RO Spare Parts",
+    description:
+      "Multi-media mineral cartridge with coral sand, ceramic balls, and activated carbon to restore essential minerals and taste.",
+    images: ["/products/ro-mineral-cartridge.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Media", value: "Coral sand, ceramic & carbon" }],
+  },
+  {
+    slug: "ro-alkaline-b12-filter",
+    name: "Alkaline + Vitamin B12 Filter Cartridge",
+    category: "RO Spare Parts",
+    description:
+      "Antioxidant alkaline water cartridge designed to balance pH and add essential Vitamin B12 support.",
+    images: ["/products/ro-alkaline-b12-filter.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Type", value: "Alkaline + Vitamin B12" }],
+  },
+  {
+    slug: "alkaline-ionizer-filter",
+    name: "High-Grade Alkaline Ionizer Water Filter",
+    category: "RO Spare Parts",
+    description:
+      "Replacement high-grade ionizer water filter cartridge for alkaline and ionized water purifiers.",
+    images: ["/products/alkaline-ionizer-filter.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Type", value: "Ionizer cartridge" }],
+  },
+  {
+    slug: "spun-filter-5micron",
+    name: "5 Micron PP Spun Filter Cartridge",
+    category: "RO Spare Parts",
+    description:
+      "100% polypropylene 5-micron spun pre-filter cartridge for trapping sand, silt, rust, and dirt.",
+    images: ["/products/spun-filter-5micron.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Micron rating", value: "5 micron" }],
+  },
+  {
+    slug: "spun-filter-pack",
+    name: "PP Spun Pre-Filter Cartridge Pack",
+    category: "RO Spare Parts",
+    description:
+      "High-dirt-holding polypropylene spun pre-filter cartridges fitting standard 10-inch pre-filter housings.",
+    images: ["/products/spun-filter-pack.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Size", value: "10 inch standard" }],
+  },
+  {
+    slug: "spun-filter-gold-pack",
+    name: "Virgin PP Spun Filter Cartridge (Sealed)",
+    category: "RO Spare Parts",
+    description:
+      "100% pure virgin food-grade polypropylene spun sediment cartridge suitable for all domestic RO systems.",
+    images: ["/products/spun-filter-gold-pack.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Material", value: "Virgin food-grade PP" }],
+  },
+  {
+    slug: "pp-spun-filter-pair",
+    name: "PP Spun Pre-Filter Cartridge Pair",
+    category: "RO Spare Parts",
+    description:
+      "Wrapped pair of 10-inch polypropylene spun sediment filter cartridges for external RO housings.",
+    images: ["/products/pp-spun-filter-pair.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Pack", value: "2 cartridges" }],
+  },
+  {
+    slug: "spun-filter-5micron-pair",
+    name: "5 Micron Spun Filter Cartridge (2-Pack)",
+    category: "RO Spare Parts",
+    description:
+      "Pair of 5-micron wrapped spun pre-filter cartridges for high-sediment borewell or municipal water.",
+    images: ["/products/spun-filter-5micron-pair.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [
+      { name: "Micron rating", value: "5 micron" },
+      { name: "Pack", value: "2 cartridges" },
+    ],
+  },
+  {
+    slug: "wound-filter-big-core",
+    name: "Big Core PP Wound Filter Cartridge",
+    category: "RO Spare Parts",
+    description:
+      "Multi-layer thread polypropylene depth wound cartridge (100 g) for extended life in heavy-sediment conditions.",
+    images: ["/products/wound-filter-big-core.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Weight", value: "100 g" }],
+  },
+  {
+    slug: "mlt-wound-candle",
+    name: "MLT Wound Pre-Filter Candle (120g)",
+    category: "RO Spare Parts",
+    description:
+      "Washable multi-layer yarn wound pre-filter candle (120 g yarn, 160 g gross weight) for external pre-filter housings.",
+    images: ["/products/mlt-wound-candle.webp"],
+    mode: Mode.CALL_FOR_QUOTE,
+    price: null,
+    specs: [{ name: "Yarn weight", value: "120 g" }],
   },
 ];
 
